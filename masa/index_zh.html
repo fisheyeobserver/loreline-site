@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>电路工作台：在线电路模拟器</title><meta name="description" content="画出电路并实时运行。60 种元件、示波器和 Arduino Uno 代码。免费，无需安装。"><link rel="canonical" href="https://oyun.loreline.site/masa/index_zh.html"><link rel="alternate" hreflang="tr" href="https://oyun.loreline.site/masa/"><link rel="alternate" hreflang="en" href="https://oyun.loreline.site/masa/index_en.html"><link rel="alternate" hreflang="fr" href="https://oyun.loreline.site/masa/index_fr.html"><link rel="alternate" hreflang="de" href="https://oyun.loreline.site/masa/index_de.html"><link rel="alternate" hreflang="zh-Hans" href="https://oyun.loreline.site/masa/index_zh.html"><link rel="alternate" hreflang="ja" href="https://oyun.loreline.site/masa/index_ja.html"><link rel="alternate" hreflang="x-default" href="https://oyun.loreline.site/masa/index_en.html"><meta property="og:title" content="电路工作台：在线电路模拟器"><meta property="og:description" content="画出电路并实时运行。60 种元件、示波器和 Arduino Uno 代码。免费，无需安装。"><meta property="og:image" content="https://oyun.loreline.site/masa/kapak_zh.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png"><link rel="manifest" href="uygulama_zh.json"><meta name="theme-color" content="#17223b"><script>
+(()=>{const DL=['tr','en','fr','de','zh','ja'],BU='zh',f=d=>d==='tr'?'index.html':'index_'+d+'.html',al=()=>{try{return localStorage.getItem('devre-dil')}catch{return null}};
+const sec=al(),ilk=(navigator.language||'en').slice(0,2).toLowerCase(),ana=/\/(index\.html)?$/.test(location.pathname);
+if(ana&&BU==='tr'){const h=DL.includes(sec)?sec:DL.includes(ilk)?ilk:'en';if(h!=='tr'){location.replace(f(h));return}}
+window.Kopru={yapistir:()=>navigator.clipboard.readText(),kopyala:t=>navigator.clipboard.writeText(t),
+kaydet:(ad,v)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v],{type:'application/json'}));a.download=ad;a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);window.kaydedildi&&kaydedildi(true)},300)},
+dil:d=>{try{localStorage.setItem('devre-dil',d)}catch{}location.href=f(d)},gizlilik:()=>open('https://oyun.loreline.site/devre/'+(BU==='tr'?'':'#en'),'_blank','noopener'),izinVar:()=>false,izin(){}};
+if('serviceWorker' in navigator&&location.hostname.endsWith('loreline.site'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
+</script>
+<style>@font-face{font-family:Barlow;font-weight:500;src:url(yazi/barlow-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Barlow;font-weight:500;src:url(yazi/barlow-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF,U+20A0-20AB}@font-face{font-family:Barlow;font-weight:600;src:url(yazi/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Barlow;font-weight:600;src:url(yazi/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF,U+20A0-20AB}@font-face{font-family:Barlow;font-weight:800;src:url(yazi/barlow-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Barlow;font-weight:800;src:url(yazi/barlow-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF,U+20A0-20AB}@font-face{font-family:'Share Tech Mono';src:url(yazi/share-tech-mono-latin-400-normal.woff2) format('woff2')}</style>
+<style>
+/* Beyaz sema kagidi, murekkep cizgi, sari kumanda. Kablolar gerilime gore kizarir. Tek palet. */
+:root{color-scheme:light;--ink:#17223b;--sari:#f7c70a;--koyu:#1c1d21;--kir:#d81f26;--yes:#157a3c;--mavi:#1f5eff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:var(--koyu);color:var(--ink);font:500 16px/1.25 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,input,select{font:inherit;color:inherit}button{font-weight:600;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid var(--mavi);outline-offset:1px}[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<style>
+header{display:flex;gap:7px;align-items:center;padding:7px 10px;border-bottom:2px solid var(--ink)}h1{margin:0;font-size:20px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;background:#e8ebf1}#cal{background:var(--yes);color:#fff;min-width:92px}#cal.dur{background:var(--kir)}button:disabled{opacity:.35}@media(max-width:480px){h1{font-size:0}}
+#bos{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;pointer-events:none;padding:0 24px 60px}#bos p{word-break:auto-phrase;text-wrap:balance;margin:0;font-size:18px;max-width:26ch}#bos button{pointer-events:auto;min-height:46px;padding:0 18px;border-radius:11px;background:#e8ebf1}
+#tuval{position:relative;overflow:hidden;background:#fff}#svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.w{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.sec .w,.sec .s{stroke:var(--mavi)!important;stroke-width:4}
+.s{fill:#fff;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.dol{fill:var(--ink)}.sec .dol{fill:var(--mavi)}#svg text{font:600 13px Barlow,sans-serif;fill:var(--ink)}#svg .pin{font-size:9.5px;fill:#53607c}.u{fill:#fff;stroke:var(--ink);stroke-width:2}.u.bas{fill:var(--mavi);stroke:var(--mavi)}.u.aday{stroke:var(--mavi);stroke-width:3}
+#svg .tusy{fill:#fff;font-size:17px;pointer-events:none}#svg .kk{font-size:8px}#svg .lh{font:500 23px "Share Tech Mono",ui-monospace,monospace;fill:#1b2606}
+#mesaj{position:absolute;left:10px;right:10px;top:8px;margin:0;font-size:15px;pointer-events:none}#mesaj span{background:#17223be6;color:#fff;padding:5px 10px;border-radius:8px;display:inline-block}#mesaj .uy{background:var(--kir)}
+#yak{position:absolute;right:10px;bottom:8px;display:flex;gap:7px}#yak button{display:grid;place-items:center;padding:0;width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--ink);font-size:21px;line-height:1}#yak button[aria-pressed=true]{background:var(--sari)}#yak #silgi[aria-pressed=true]{background:var(--kir);color:#fff}#gecici{fill:none;stroke:var(--mavi);stroke-width:3.5;stroke-dasharray:7 5}#hedef{fill:none;stroke:var(--mavi);stroke-width:4}#carpi{cursor:pointer}
+#skop{height:118px;background:#10201c;position:relative;border-top:3px solid var(--koyu)}#skop canvas{width:100%;height:100%;display:block}#skop select{position:absolute;right:8px;top:6px;background:#1f3a33;color:#dff5e8;border:0;border-radius:7px;height:32px;padding:0 6px}
+</style>
+<header><button id="ayar" aria-label="设置" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10.300 2.500h3.400l.5 2.700 1.900.8 2.300-1.600 2.400 2.400-1.600 2.300.8 1.900 2.700.5v3.400l-2.700.5-.8 1.900 1.600 2.300-2.400 2.400-2.300-1.600-1.900.8-.5 2.700h-3.400l-.5-2.700-1.900-.8-2.300 1.600-2.400-2.400 1.600-2.300-.8-1.900-2.700-.5v-3.400l2.700-.5.8-1.900-1.600-2.300 2.400-2.400 2.300 1.600 1.900-.8z" transform="translate(12 12) scale(.88) translate(-12 -13.200)"/><circle cx="12" cy="12" r="3"/></svg></button><h1>电路</h1><button id="geri" aria-label="撤销">↶</button><button id="yeni">新建</button><button id="ornek">电路</button><button id="cal">▶ 运行</button></header>
+<div id="tuval"><svg id="svg" role="application" aria-label="原理图"></svg><div id="bos" hidden><p><b>空白页面。</b>点按下方的元件开始。</p><button id="sonc" hidden>打开上次的图纸</button></div><p id="mesaj" aria-live="polite"></p><div id="yak"><button id="silgi" aria-pressed="false" aria-label="橡皮擦"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 20l-6-6L14 3l7 7-10 10zM8 9l7 7M9 20h12"/></svg></button><button id="prob" aria-pressed="false" aria-label="探头">V</button><button id="sigdir" aria-label="适应屏幕">⛶</button></div></div>
+<div id="skop" hidden><canvas id="ek"></canvas><select id="zam" aria-label="时间范围"><option value=".001">1 ms</option><option value=".005">5 ms</option><option value=".02">20 ms</option><option value=".1">100 ms</option><option value=".5">0.5 s</option><option value="2" selected>2 s</option><option value="8">8 s</option></select></div>
+<style>
+#alt{background:var(--sari);padding:8px 10px max(9px,env(safe-area-inset-bottom));min-height:98px;display:grid;align-content:center}
+#palet{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}#palet::-webkit-scrollbar{display:none}@media(hover:hover) and (pointer:fine){#palet{scrollbar-width:auto;scrollbar-color:var(--koyu) #e0b200;padding-bottom:6px}#palet::-webkit-scrollbar{display:block;height:12px}#palet::-webkit-scrollbar-track{background:#e0b200;border-radius:6px}#palet::-webkit-scrollbar-thumb{background:var(--koyu);border-radius:6px}}#palet button{flex:none;width:82px;height:80px;border-radius:11px;background:#fff;padding:3px;display:grid;grid-template-rows:44px 1fr;justify-items:center;font-size:13px;line-height:1.05;align-items:center}#palet svg{width:70px;height:44px}#palet .s{stroke-width:3}
+#grup{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:-3px 0 6px}#grup button{flex:1 0 auto;min-height:38px;padding:0 7px;border-radius:9px;background:none;font-size:15px}#grup button[aria-pressed=true]{background:var(--koyu);color:#fff}
+#oz{display:grid;gap:7px}.sat{display:flex;gap:7px;align-items:center}.sat b{flex:1;font-size:17px;line-height:1.1}.sat button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--koyu);color:#fff}.sat #sil{background:var(--kir)}.sat input[type=text]{width:100%;height:44px;border:2px solid var(--koyu);border-radius:10px;padding:0 12px;background:#fff;font-weight:600;font-size:18px}.kayd span{font-size:15px}.kayd output{min-width:66px;text-align:end;font-weight:600}.alan label{display:flex;align-items:center;gap:6px;font-size:14px;flex:1;white-space:nowrap}.alan #dalga{min-width:78px}.sat input[type=range]{flex:1;height:44px;accent-color:var(--koyu)}
+#ornekler{grid-auto-rows:max-content;position:absolute;inset:0;background:#fff;z-index:5;padding:16px;overflow:auto;display:grid;align-content:start;gap:9px;max-width:640px;margin:0 auto}#ornekler h2{margin:0;font-size:24px}#ornekler button{min-height:56px;text-align:start;padding:9px 14px;border-radius:11px;background:#eef1f6;font-size:17px;line-height:1.15}#ornekler button span{display:block;font-weight:500;font-size:15px;color:#46516b}#ornekler h3{margin:10px 0 0;font-size:18px}#ornekler .kyt{display:flex;gap:7px}#ornekler .kyt input{flex:1;height:48px;border:2px solid var(--ink);border-radius:11px;padding:0 12px;font-size:17px}#ornekler .kyt button{min-height:48px;text-align:center}#ornekler .kyt .ana{background:var(--yes);color:#fff}#ornekler .kyt .ac1{flex:1;text-align:start}#ornekler .kyt .sl{background:var(--kir);color:#fff}#ornekler [data-k=gizli],#ornekler [data-k=izin]{text-align:center}#ayar{display:grid;place-items:center;padding:0!important;flex:none}header button{white-space:nowrap}@media(max-width:480px){header button{padding:0 9px}#cal{min-width:84px}}#ayarlar{position:absolute;inset:0;z-index:5;background:#fff;padding:16px;display:grid;align-content:start;gap:10px;max-width:640px;margin:0 auto}#ayarlar h2{margin:0 0 4px;font-size:24px}#ayarlar label{font-weight:600;font-size:17px}#ayarlar button{min-height:52px;border-radius:11px;background:#eef1f6;font-size:17px}#ayarlar .kapat{background:var(--koyu);color:#fff}#ayarlar select{width:100%;margin-top:6px;min-height:52px;border:2px solid var(--ink);border-radius:11px;background:#fff;padding:0 10px;font-weight:600;font-size:17px}#ornekler .dosya{flex:1;min-height:48px;border-radius:11px;background:#eef1f6;display:grid;place-items:center;font-weight:600;cursor:pointer;font-size:17px}#ornekler input[type=file]{position:absolute;opacity:0;width:1px;height:1px}#ornekler .not{margin:0;font-size:15px;color:#46516b}#ornekler .kapat{background:var(--koyu);color:#fff;text-align:center}
+</style>
+<div id="altk"><div id="seri" hidden><pre id="scik" aria-label="串口监视器"></pre><form id="sform"><input id="sgir" aria-label="输入到串口监视器" placeholder="发送到开发板" autocomplete="off"><button>发送</button></form></div><div id="alt"><div id="grup" role="group" aria-label="元件分类"></div><div id="palet"></div><div id="oz" hidden></div></div></div>
+<div id="ornekler" hidden></div><div id="ayarlar" hidden></div>
+<style>
+#kod{position:absolute;inset:0;z-index:6;background:#fff;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}#kod .ust,#kod .ara{display:flex;gap:7px;padding:7px 10px;align-items:center}#kod .ust{border-bottom:2px solid var(--ink)}#kod .ust b{flex:1;font-size:20px;font-weight:800}#kod button,#kod .dosya{min-height:44px;padding:0 13px;border-radius:10px;background:#e8ebf1;font-weight:600;display:grid;place-items:center;cursor:pointer}#kod #kbit{background:var(--yes);color:#fff}#kod .ara{padding-bottom:7px}#kod .ara>*{flex:1;text-align:center;font-size:15px;line-height:1.1;padding:0 6px}#kod input[type=file]{position:absolute;width:1px;height:1px;opacity:0}#kod input[type=file]:focus-visible+span{outline:3px solid var(--mavi)}
+#kmetin{width:100%;height:100%;resize:none;border:0;border-top:1px solid #cfd6e2;background:#f7f9fc;color:var(--ink);padding:10px 12px;font:500 16px/1.45 "Share Tech Mono",ui-monospace,monospace;white-space:pre;overflow:auto;user-select:text;-webkit-user-select:text;tab-size:2}#kmetin:focus{outline:none;border-top-color:var(--mavi)}
+#kdurum{margin:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#17223b;color:#fff;font-size:16px;min-height:42px}#kdurum.uy{background:var(--kir)}#kdurum.iyi{background:var(--yes)}
+#seri{background:#fff;border-top:3px solid var(--koyu);display:grid;grid-template-rows:minmax(0,1fr) auto;height:150px}#seri pre{margin:0;padding:7px 12px;overflow:auto;font:500 15px/1.3 "Share Tech Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#seri form{display:flex;gap:7px;padding:6px 10px max(6px,env(safe-area-inset-bottom))}#seri input{flex:1;height:44px;border:2px solid var(--ink);border-radius:10px;padding:0 10px;font-size:16px}#seri button{min-height:44px;padding:0 14px;border-radius:10px;background:var(--koyu);color:#fff}
+</style>
+<div id="kod" hidden><div class="ust"><b>Arduino 代码</b><button id="kvaz">取消</button><button id="kbit">上传</button></div><div class="ara"><label class="dosya"><input type="file" id="kdos"><span>打开文件</span></label><button id="kyap">粘贴</button><button id="kist">让 AI 编写</button></div><textarea id="kmetin" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Arduino 代码"></textarea><p id="kdurum" aria-live="polite"></p></div>
+</div>
+<script>
+// Arduino dilinin sik kullanilan kismi: metin -> ara kod -> duraklatilabilir sanal makine. Sureler yaklasik.
+const BEKLE=Symbol('bekle');
+const inoDerle=(()=>{
+const TUR={bool:'b1',boolean:'b1',char:'i8',int8_t:'i8',byte:'u8',uint8_t:'u8',int:'i16',short:'i16',int16_t:'i16',word:'u16',uint16_t:'u16',size_t:'u16',long:'i32',int32_t:'i32',uint32_t:'u32',float:'f',double:'f',String:'s',void:'v',Servo:'oServo',LiquidCrystal:'oLCD',LiquidCrystal_I2C:'oLCDI',DHT:'oDHT',Keypad:'oKP'},KITAP={Servo:'Servo.h',LiquidCrystal:'LiquidCrystal.h',LiquidCrystal_I2C:'LiquidCrystal_I2C.h',DHT:'DHT.h',Keypad:'Keypad.h'};
+const NIT=new Set(['const','static','volatile','unsigned','signed','PROGMEM','inline','register','constexpr']),BOY={b1:1,i8:1,u8:1,i16:2,u16:2,i32:4,u32:4,f:4,s:2};
+const SBT={HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,true:1,false:0,LED_BUILTIN:13,A0:14,A1:15,A2:16,A3:17,A4:18,A5:19,CHANGE:1,FALLING:2,RISING:3,DEC:10,HEX:16,BIN:2,OCT:8,LSBFIRST:0,MSBFIRST:1,DEFAULT:1,DHT11:11,DHT22:22,NO_KEY:0};
+const FS={PI:Math.PI,HALF_PI:Math.PI/2,TWO_PI:2*Math.PI};
+const sirala=['b1','i8','u8','i16','u16','i32','u32','f'],ort=(a,b)=>{const y=t=>['b1','i8','u8'].includes(t)?'i16':t;a=y(a);b=y(b);return sirala.indexOf(a)>sirala.indexOf(b)?a:b};
+const hata=(m,l)=>{throw Object.assign(new Error(m),{satir:l})};
+// kitaplik: p parametre turleri, t donus ('=' ortak tur), c sure (us)
+const K={pinMode:{p:['u8','u8'],t:'v',c:4,f:(m,a)=>m.kip(a[0],a[1])},digitalWrite:{p:['u8','u8'],t:'v',c:3.6,f:(m,a)=>m.yaz(a[0],a[1]?1:0)},digitalRead:{p:['u8'],t:'i16',c:3.2,f:(m,a)=>m.oku(a[0])},
+analogRead:{p:['u8'],t:'i16',c:112,f:(m,a)=>m.adc(a[0])},analogWrite:{p:['u8','i16'],t:'v',c:7,f:(m,a)=>m.pwm(a[0],a[1])},analogReference:{p:['u8'],t:'v',c:1,f(){}},
+delay:{p:['u32'],t:'v',c:1,f:(m,a)=>{m.bek=m.t+a[0]*1e3}},delayMicroseconds:{p:['u16'],t:'v',c:.5,f:(m,a)=>{m.bek=m.t+a[0]}},millis:{p:[],t:'u32',c:1.5,f:m=>Math.floor(m.t/1e3)},micros:{p:[],t:'u32',c:3,f:m=>Math.floor(m.t/4)*4},
+map:{p:['i32','i32','i32','i32','i32'],t:'i32',c:45,f:(m,[x,a,b,c,d])=>b===a?-1:Math.trunc((x-a)*(d-c)/(b-a))+c},constrain:{p:['=','=','='],t:'=',c:2,f:(m,[x,a,b])=>x<a?a:x>b?b:x},min:{p:['=','='],t:'=',c:1,f:(m,a)=>Math.min(...a)},max:{p:['=','='],t:'=',c:1,f:(m,a)=>Math.max(...a)},abs:{p:['='],t:'=',c:1,f:(m,a)=>Math.abs(a[0])},sq:{p:['='],t:'=',c:2,f:(m,a)=>a[0]*a[0]},
+...Object.fromEntries(['sqrt','sin','cos','tan','floor','ceil','exp','log','log10','atan','asin','acos','fabs'].map(k=>[k,{p:['f'],t:'f',c:k==='sqrt'?30:100,f:(m,a)=>Math.fround(k==='fabs'?Math.abs(a[0]):Math[k](a[0]))}])),pow:{p:['f','f'],t:'f',c:200,f:(m,a)=>Math.fround(a[0]**a[1])},atan2:{p:['f','f'],t:'f',c:150,f:(m,a)=>Math.atan2(...a)},round:{p:['f'],t:'i32',c:10,f:(m,a)=>Math.sign(a[0])*Math.round(Math.abs(a[0]))},
+random:{p:['i32','i32'],az:1,t:'i32',c:50,f:(m,a)=>{const [d,u]=a.length>1?a:[0,a[0]];return u<=d?d:d+Math.floor(Math.random()*(u-d))}},randomSeed:{p:['u32'],t:'v',c:1,f(){}},
+tone:{p:['u8','u16','u32'],az:2,t:'v',c:8,f:(m,a)=>m.ton(a[0],a[1],a[2])},noTone:{p:['u8'],t:'v',c:4,f:(m,a)=>m.yaz(a[0],0)},
+bitRead:{p:['u32','u8'],t:'u8',c:1,f:(m,a)=>a[0]>>>a[1]&1},bit:{p:['u8'],t:'u32',c:1,f:(m,a)=>1<<a[0]},lowByte:{p:['u32'],t:'u8',c:.2,f:(m,a)=>a[0]&255},highByte:{p:['u32'],t:'u8',c:.2,f:(m,a)=>a[0]>>>8&255},
+shiftOut:{p:['u8','u8','u8','u8'],t:'v',c:110,f:(m,[d,c,s,v])=>{for(let k=0;k<8;k++){m.kuyruk.push([d,v>>(s?7-k:k)&1],[c,1],[c,0])}}},
+digitalPinToInterrupt:{p:['u8'],t:'i16',c:.1,f:(m,a)=>a[0]===2?0:a[0]===3?1:-1},attachInterrupt:{p:['i16','fn','u8'],t:'v',c:3,f:(m,a)=>{if(a[0]===0||a[0]===1)m.kes[a[0]]={f:a[1],k:a[2],e:m.oku(a[0]+2)}}},detachInterrupt:{p:['i16'],t:'v',c:2,f:(m,a)=>{m.kes[a[0]]=null}},interrupts:{p:[],t:'v',c:.1,f:m=>{m.izin=true}},noInterrupts:{p:[],t:'v',c:.1,f:m=>{m.izin=false}},
+'Serial.begin':{p:['u32'],t:'v',c:5,f(){}},'Serial.available':{p:[],t:'i16',c:1,f:m=>m.gelen.length},'Serial.read':{p:[],t:'i16',c:1,f:m=>{if(!m.gelen)return -1;const k=m.gelen.charCodeAt(0);m.gelen=m.gelen.slice(1);return k}},'Serial.flush':{p:[],t:'v',c:1,f(){}},'Serial.write':{p:['u8'],t:'v',c:3,f:(m,a)=>m.bas(String.fromCharCode(a[0]))},
+'Serial.parseInt':{p:[],t:'i32',c:20,f:m=>{const q=m.gelen.match(/^[^\d-]*(-?\d+)/);m.gelen=q?m.gelen.slice(q[0].length):'';return q?+q[1]:0}},
+'s.length':{p:['s'],t:'u16',c:1,f:(m,a)=>a[0].length},'s.toInt':{p:['s'],t:'i32',c:20,f:(m,a)=>parseInt(a[0])||0},'s.toFloat':{p:['s'],t:'f',c:40,f:(m,a)=>parseFloat(a[0])||0}};
+Object.assign(K,{'oServo.yeni':{p:[],t:'oServo',c:1,f:()=>({n:-1,us:1500})},'oServo.attach':{p:['oServo','u8','i16','i16'],az:2,t:'u8',c:10,f:(m,[o,n,a=544,b=2400])=>{o.a=a;o.b=b;o.n=n;m.pin(n).k=1;m.servo(o);return 1}},'oServo.detach':{p:['oServo'],t:'v',c:5,f:(m,[o])=>{if(o.n>=0)m.yaz(o.n,0);o.n=-1}},'oServo.attached':{p:['oServo'],t:'b1',c:1,f:(m,[o])=>o.n>=0?1:0},
+'oServo.write':{p:['oServo','i16'],t:'v',c:12,f:(m,[o,v])=>{if(v<544){v=Math.max(0,Math.min(180,v));v=(o.a??544)+v*((o.b??2400)-(o.a??544))/180}o.us=v;m.servo(o)}},'oServo.writeMicroseconds':{p:['oServo','i16'],t:'v',c:8,f:(m,[o,v])=>{o.us=Math.max(o.a??544,Math.min(o.b??2400,v));m.servo(o)}},'oServo.read':{p:['oServo'],t:'i16',c:10,f:(m,[o])=>Math.round((o.us-(o.a??544))/((o.b??2400)-(o.a??544))*180)},
+'oLCD.yeni':{p:Array(7).fill('u8'),az:6,t:'oLCD',c:20,f:(m,a)=>{const [rs,rw,e,...d]=a.length===7?a:[a[0],-1,...a.slice(1)];for(const n of [rs,rw,e,...d])if(n>=0)m.kip(n,1);return{rs,rw,e,d,g:12}}},'oLCDI.yeni':{p:['u8','u8','u8'],t:'oLCDI',c:5,f:(m,[adr,,st])=>({adr,st,g:12,bl:0})},'Wire.begin':{p:[],t:'v',c:10,f(){}}});
+{const kur=(m,o,st)=>{if(o.adr===undefined){m.t+=5e4;if(o.rw>=0)m.yaz(o.rw,0);m.yaz(o.rs,0);for(const q of [3,3,3,2]){m.yarim(o,q);m.t+=4500}}else m.t+=5e4;for(const q of [st>1?0x28:0x20,o.g=12,1,6])m.lcd(o,0,q)},gst=(o,b,v)=>o.g=v?o.g|b:o.g&~b;
+for(const T of ['oLCD','oLCDI']){const e=(ad,p,f,az)=>{K[T+'.'+ad]={p:[T,...p],az:az===undefined?undefined:az+1,t:'v',c:3,f:(m,a)=>{f(m,...a)}}};e('begin',['u8','u8','u8'],(m,o,a,st)=>kur(m,o,st??o.st??1),0);e('clear',[],(m,o)=>m.lcd(o,0,1));e('home',[],(m,o)=>m.lcd(o,0,2));e('setCursor',['u8','u8'],(m,o,x,y)=>m.lcd(o,0,0x80|(y&1)*64+x));e('write',['u8'],(m,o,v)=>m.lcd(o,1,v));
+e('createChar',['u8','dz'],(m,o,n,d)=>{m.lcd(o,0,0x40|(n&7)<<3);for(let k=0;k<8;k++)m.lcd(o,1,d[k]??0)});for(const [ad,b,v] of [['display',4,1],['noDisplay',4,0],['cursor',2,1],['noCursor',2,0],['blink',1,1],['noBlink',1,0]])e(ad,[],(m,o)=>m.lcd(o,0,gst(o,b,v)));e('scrollDisplayLeft',[],(m,o)=>m.lcd(o,0,0x18));e('scrollDisplayRight',[],(m,o)=>m.lcd(o,0,0x1c));
+if(T==='oLCDI'){e('init',[],(m,o)=>kur(m,o,o.st));const isik=(m,o,v)=>{o.bl=v?1:0;m.olay.push(['i',o.adr,2,o.bl])};e('backlight',[],(m,o)=>isik(m,o,1));e('noBacklight',[],(m,o)=>isik(m,o,0));e('setBacklight',['u8'],isik)}}}
+Object.assign(K,{isnan:{p:['f'],t:'b1',c:1,f:(m,a)=>Number.isNaN(a[0])?1:0},
+// pulseIn: HC-SR04 yankisi tam zamanla, diger sinyaller adim adim olculur
+pulseIn:{p:['u8','u8','u32'],az:2,t:'u32',c:3,f:(m,[n,v,za=1e6])=>{if(m.kirli)return BEKLE;const e=m.eko[n];if(v&&e&&e.b>m.t){m.pu=null;if(e.a-m.t>za)return 0;const a=Math.max(e.a,m.t);m.bek=e.b;return Math.round(e.b-a)}const q=m.pu??={t:m.t,s:0,a:0},y=m.oku(n)===(v?1:0);if(q.s===0&&!y)q.s=1;else if(q.s===1&&y){q.s=2;q.a=m.t}else if(q.s===2&&!y){m.pu=null;return Math.round(m.t-q.a)}if(m.t-q.t>za){m.pu=null;return 0}return BEKLE}},
+'oDHT.yeni':{p:['u8','u8','u8'],az:2,t:'oDHT',c:5,f:(m,[n,t])=>({n,t})},'oDHT.begin':{p:['oDHT'],t:'v',c:5,f(){}},'oDHT.readTemperature':{p:['oDHT','b1','b1'],az:1,t:'f',c:20,f:(m,[o,F])=>{if(m.z<1e3)return BEKLE;const v=m.dht(o,'t');return F?v*1.8+32:v}},'oDHT.readHumidity':{p:['oDHT','b1'],az:1,t:'f',c:20,f:(m,[o])=>m.z<1e3?BEKLE:m.dht(o,'h')},
+'oKP.yeni':{p:['dz','dz','dz','u8','u8'],t:'oKP',c:30,f:(m,[t,r,c,a,b])=>({t,r:r.slice(0,a),c:c.slice(0,b),i:-1,z:-1e9,on:0})},
+'oKP.getKey':{p:['oKP'],t:'i8',c:8,f:(m,[o])=>{if(o.i<0){if(m.t-o.z<1e4)return 0;for(const n of o.r)m.kip(n,2);o.i=0;o.b=0;m.kip(o.c[0],1);m.yaz(o.c[0],0);return BEKLE}if(m.kirli)return BEKLE;o.r.forEach((n,k)=>{if(!m.oku(n))o.b=o.t[k][o.i]});m.yaz(o.c[o.i],1);m.kip(o.c[o.i],0);if(++o.i<o.c.length){m.kip(o.c[o.i],1);m.yaz(o.c[o.i],0);return BEKLE}o.i=-1;o.z=m.t;const y=o.b&&o.b!==o.on?o.b:0;o.on=o.b;return y}},
+'oKP.waitForKey':{p:['oKP'],t:'i8',c:8,f:(m,a)=>{const k=K['oKP.getKey'].f(m,a);return k===BEKLE||!k?BEKLE:k}}});
+const KA=Object.keys(K);
+function parcala(s,inc=new Set()){const T=[],re=/\/\/[^\n]*|\/\*[\s\S]*?\*\/|\n|[ \t\r\f\u00a0\ufeff]+|#[^\n]*|(\d*\.\d+(?:[eE][+-]?\d+)?[fF]?|\d+\.(?:[eE][+-]?\d+)?[fF]?|\d+[eE][+-]?\d+)|(0[xX][\da-fA-F]+|0[bB][01]+|B[01]{1,8}\b|\d+)([uUlL]*)|([A-Za-z_]\w*)|"((?:\\.|[^"\\\n])*)"|'(\\.|[^'\\\n])'|(<<=|>>=|\+\+|--|->|&&|\|\||<<|>>|[-+*\/%&|^=!<>]=|[-+*\/%&|^=!<>?:;,.(){}\[\]~])/y,tn={},KK={n:'\n',t:'\t',r:'\r',0:'\0','\\':'\\',"'":"'",'"':'"'},kc=x=>x.replace(/\\(.)/g,(_,c)=>KK[c]??c);let l=1;
+  while(re.lastIndex<s.length){const b=re.lastIndex,m=re.exec(s);if(!m)hata('无法识别的字符：'+s[b],l);const x=m[0],ek=(k,v,o={})=>T.push({k,v,l,...o});
+    if(x[0]==='#'&&!m[4]){let q=x.replace(/\/\/.*$|\/\*.*\*\//,'').trim(),d;if(d=q.match(/^#\s*define\s+(\w+)(\(([^)]*)\))?\s*(.*)$/))tn[d[1]]={p:d[2]?d[3].split(',').map(z=>z.trim()):null,t:parcala(d[4]).T,l};else if(d=q.match(/^#\s*include\s*[<"]([^>"]+)/)){inc.add(d[1]);if(!/^(Arduino|stdint|math|stdlib|string|Wire|Servo|LiquidCrystal|LiquidCrystal_I2C|DHT|Keypad)\.h$/.test(d[1]))hata(`暂不支持 ${d[1]}`,l)}else hata('不支持此预处理指令：'+q.split(' ')[0],l)}
+    else if(m[1])ek('n',parseFloat(m[1]),{t:'f'});else if(m[2]){const v=/^0[bB]/.test(m[2])?parseInt(m[2].slice(2),2):m[2][0]==='B'?parseInt(m[2].slice(1),2):Number(m[2]),e=m[3].toUpperCase(),u=e.includes('U'),h=/^0[xXbB]/.test(m[2]);ek('n',v,{t:e.includes('L')?(u||v>0x7fffffff?'u32':'i32'):v<=0x7fff?(u?'u16':'i16'):(u||h)&&v<=0xffff?'u16':v<=0x7fffffff?'i32':'u32'})}
+    else if(m[4])ek('a',m[4]);else if(m[5]!==undefined){const o=T.at(-1);if(o?.k==='s')o.v+=kc(m[5]);else ek('s',kc(m[5]))}else if(m[6])ek('n',kc(m[6]).charCodeAt(0),{t:'i8'});else if(m[7])ek('i',m[7]);
+    for(const c of x)if(c==='\n')l++}
+  return{T,tn,inc}}
+function ac(T,tn,yasak=[]){const o=[];for(let i=0;i<T.length;i++){const t=T[i],d=t.k==='a'&&!yasak.includes(t.v)&&Object.hasOwn(tn,t.v)&&tn[t.v];if(!d){o.push(t);continue}let g=d.t;if(d.p){if(T[i+1]?.v!=='('){o.push(t);continue}let k=i+2,der=0,ar=[[]];for(;k<T.length;k++){const q=T[k];if(q.k==='i'){if(q.v==='(')der++;if(q.v===')'&&der--===0)break;if(q.v===','&&!der){ar.push([]);continue}}ar.at(-1).push(q)}i=k;g=g.flatMap(q=>{const n=q.k==='a'?d.p.indexOf(q.v):-1;return n<0?[q]:ar[n]||[]})}o.push(...ac(g.map(q=>({...q,l:t.l})),tn,[...yasak,t.v]))}return o}
+/* ---- cozumleme ---- */
+function coz(T,inc){let i=0;const son={k:'son',v:'文件结尾',l:T.at(-1)?.l||1},P=(n=0)=>T[i+n]||son,is=v=>P().k!=='s'&&P().k!=='n'&&P().v===v,al=v=>is(v)&&(i++,true),iste=v=>{if(!al(v))hata(`此处应为 "${v}"，却是 "${P().v}"`,v===';'&&i?T[i-1].l:P().l)},ad=()=>{if(P().k!=='a')hata(`此处应为名称，却是 "${P().v}"`,P().l);return T[i++].v};
+  const enumlar=new Set(),turMu=(t=P())=>t.k==='a'&&(NIT.has(t.v)||Object.hasOwn(TUR,t.v)&&(!KITAP[t.v]||inc.has(KITAP[t.v]))||enumlar.has(t.v));
+  function tur(){let un=0,t=null,c=0,st=0,v;const l=P().l;while(turMu()){v=P().v;if(v==='unsigned')un=1;else if(v==='const'||v==='constexpr')c=1;else if(v==='static')st=1;else if(NIT.has(v));else if(t&&!(t==='i32'&&(v==='int'||v==='long'))&&!(v==='long'||v==='short'))break;else t=enumlar.has(v)?'i16':t==='i32'?'i32':TUR[v];i++}t??='i16';if(un)t={i8:'u8',i16:'u16',i32:'u32'}[t]||t;if(is('*')){if(t!=='i8')hata('不支持指针 (*)',l);i++;al('const');t='s'}if(is('&'))hata('不支持引用 (&)',l);return{t,c,st}}
+  const IK=[['||'],['&&'],['|'],['^'],['&'],['==','!='],['<','>','<=','>='],['<<','>>'],['+','-'],['*','/','%']];
+  function ifade(){let a=ata();while(is(',')){const l=P().l;i++;a={k:'vir',a,b:ata(),l}}return a}
+  function ata(){const a=uclu(),t=P();if(t.k==='i'&&/^([-+*\/%&|^]|<<|>>)?=$/.test(t.v)){i++;return{k:'ata',op:t.v.slice(0,-1),a,b:ata(),l:t.l}}return a}
+  function uclu(){const c=iki(0);if(is('?')){const l=P().l;i++;const a=ata();iste(':');return{k:'uclu',c,a,b:ata(),l}}return c}
+  function iki(n){if(n>=IK.length)return tek();let a=iki(n+1);while(P().k==='i'&&IK[n].includes(P().v)){const o=T[i++];a={k:'iki',op:o.v,a,b:iki(n+1),l:o.l}}return a}
+  function tek(){const t=P();if(t.k==='i'){if(['-','+','!','~'].includes(t.v)){i++;return{k:'tek',op:t.v,a:tek(),l:t.l}}if(t.v==='++'||t.v==='--'){i++;return{k:'art',d:t.v==='++'?1:-1,on:1,a:tek(),l:t.l}}if(t.v==='('&&turMu(P(1))){i++;const y=tur();iste(')');return{k:'cev',t:y.t,a:tek(),l:t.l}}if(t.v==='*'||t.v==='&')hata('不支持指针',t.l)}
+    if(t.k==='a'&&t.v==='sizeof'){i++;iste('(');let a;if(turMu())a={k:'tur',t:tur().t};else a=ifade();iste(')');return{k:'boy',a,l:t.l}}return sonek(ana())}
+  function sonek(a){for(;;){const l=P().l;if(al('[')){a={k:'ind',a,i:ifade(),l};iste(']')}else if(is('++')||is('--')){a={k:'art',d:T[i++].v==='++'?1:-1,on:0,a,l}}else if(al('.')){const m=ad();iste('(');a={k:'cag',ad:a.k==='ad'&&/^(Serial|Wire)$/.test(a.v)?a.v+'.'+m:'s.'+m,p:[...(a.k==='ad'&&/^(Serial|Wire)$/.test(a.v)?[]:[a]),...arg()],l}}else return a}}
+  function arg(){const p=[];if(al(')'))return p;do p.push(ata());while(al(','));iste(')');return p}
+  function ana(){const t=P();if(t.k==='n'){i++;return{k:'say',v:t.v,t:t.t,l:t.l}}if(t.k==='s'){i++;let v=t.v;while(P().k==='s')v+=T[i++].v;return{k:'yazi',v,l:t.l}}if(al('(')){const a=ifade();iste(')');return a}
+    if(turMu()){const y=tur();iste('(');const a=ifade();iste(')');return{k:'cev',t:y.t,a,l:t.l}}if(t.k==='a'){i++;if(al('(')){const p=arg();if(t.v==='F'||t.v==='makeKeymap')return p[0];return{k:'cag',ad:t.v,p,l:t.l}}return{k:'ad',v:t.v,l:t.l}}hata(`意外的 "${t.v}"`,t.l)}
+  function ilk(){if(is('{')){const l=P().l;i++;const v=[];while(!is('}')){v.push(ilk());if(!al(','))break}iste('}');return{k:'liste',v,l}}return ata()}
+  function bildir(y,a,l){const v=[];for(;;){const d={ad:a,t:y.t,c:y.c,st:y.st,l,boy:[],ilk:null};while(al('[')){d.boy.push(is(']')?null:ifade());iste(']')}if(al('='))d.ilk=ilk();v.push(d);if(!al(','))break;l=P().l;if(is('*'))hata('不支持指针',l);a=ad()}iste(';');return{k:'bil',v,l}}
+  function enumOku(l){if(P().k==='a')enumlar.add(ad());iste('{');const v=[];let on=null;while(!is('}')){const q={ad:ad(),l,ilk:null,on};if(al('='))q.ilk=ata();v.push(q);on=q.ad;if(!al(','))break}iste('}');iste(';');return{k:'enum',v,l}}
+  function blok(){const l=P().l;iste('{');const v=[];while(!is('}')){if(P().k==='son')hata('有 { 没有闭合',l);v.push(cumle())}i++;return{k:'blok',v,l}}
+  function cumle(){const t=P(),l=t.l;if(is('{'))return blok();if(al(';'))return{k:'blok',v:[],l};if(t.k==='a'){switch(t.v){
+    case'if':{i++;iste('(');const c=ifade();iste(')');const a=cumle();return{k:'if',c,a,b:al('else')?cumle():null,l}}case'while':{i++;iste('(');const c=ifade();iste(')');return{k:'while',c,g:cumle(),l}}case'do':{i++;const g=cumle();iste('while');iste('(');const c=ifade();iste(')');iste(';');return{k:'do',c,g,l}}
+    case'for':{i++;iste('(');const a=is(';')?(i++,null):turMu()?bildir(tur(),ad(),l):(()=>{const e={k:'ifd',a:ifade(),l};iste(';');return e})(),c=is(';')?null:ifade();iste(';');const s=is(')')?null:ifade();iste(')');return{k:'for',a,c,s,g:cumle(),l}}
+    case'switch':{i++;iste('(');const c=ifade();iste(')');iste('{');const v=[];while(!al('}')){if(P().k==='son')hata('这个 switch 没有闭合',l);const L=P().l;if(al('case')){v.push({k:'case',e:uclu(),l:L});iste(':')}else if(is('default')&&P(1).v===':'){i+=2;v.push({k:'case',e:null,l:L})}else v.push(cumle())}return{k:'switch',c,v,l}}
+    case'break':case'continue':i++;iste(';');return{k:t.v,l};case'return':{i++;const a=is(';')?null:ifade();iste(';');return{k:'return',a,l}}case'goto':hata('不支持 goto',l);case'struct':case'class':case'union':hata(t.v+' 暂不支持',l);case'enum':i++;return enumOku(l)}
+    if(turMu()&&P(1).v!=='('){const y=tur();return bildir(y,ad(),l)}}const a=ifade();iste(';');return{k:'ifd',a,l}}
+  const G=[],F=[];while(P().k!=='son'){const l=P().l;if(al(';'))continue;if(is('struct')||is('class')||is('typedef')||is('template'))hata(P().v+' 暂不支持',l);if(al('enum')){G.push(enumOku(l));continue}if(!turMu())hata(KITAP[P().v]?`使用 ${P().v} 需在开头加上 #include <${KITAP[P().v]}>`:P().k==='a'?`未知类型 "${P().v}"`:`意外的 "${P().v}"`,l);const y=tur(),a=ad();if(y.t[0]==='o'&&(al('(')||is('=')&&P(2).v==='('&&KITAP[P(1).v]&&(i+=3))){const p=arg();iste(';');G.push({k:'bil',v:[{ad:a,t:y.t,l,boy:[],ilk:null,nes:p}],l});continue}
+    if(al('(')){const p=[];if(!al(')')){if(is('void')&&P(1).v===')')i+=2;else{do{const z=tur();let n=P().k==='a'?ad():'',d=0;while(al('[')){if(!is(']'))ifade();iste(']');d++}p.push({ad:n,t:d?{d:z.t,n:0}:z.t})}while(al(','));iste(')')}}if(al(';'))continue;F.push({ad:a,t:y.t,p,g:blok(),l})}else G.push(bildir(y,a,l))}
+  return{G,F}}
+/* ---- ara kod ---- */
+const OP={PUSH:0,LG:1,SG:2,LL:3,SL:4,IDX:5,SIDX:6,POP:7,DUP:8,DUP2:9,JMP:10,JZ:11,JNZ:12,CALL:13,RET:14,KIT:15,CEV:16,ARR:17,INCG:18,INCL:19,INCI:20,YAZ:21,STR:22,EKSI:23,DEG:24,TERS:25,TOP:30,CIK:31,CRP:32,BOL:33,MOD:34,VE:35,VEYA:36,XOR:37,SOL:38,SAG:39,ES:40,FARK:41,KUC:42,BUY:43,KE:44,BE:45,BIR:46,BOOL:47},IKI={'+':30,'-':31,'*':32,'/':33,'%':34,'&':35,'|':36,'^':37,'<<':38,'>>':39,'==':40,'!=':41,'<':42,'>':43,'<=':44,'>=':45},TN=['b1','i8','u8','i16','u16','i32','u32','f','s','v'];
+return function(src){const {T,tn,inc}=parcala(src),{G,F}=coz(ac(T,tn),inc);const C=[],S=[],SA=[],FN=new Map(),kap=[new Map()];let gs=0,ls=0,fn=null,satir=0,seri=false;
+  F.forEach((f,i)=>{if(FN.has(f.ad))hata(`${f.ad}() 重复定义`,f.l);FN.set(f.ad,{...f,i,pc:0})});for(const a of ['setup','loop'])if(!FN.has(a))hata(`缺少 ${a}()`,1);
+  const E=(o,a=0,b=0)=>{C.push(OP[o]??o,a,b);SA.push(satir);return C.length-3},yama=(p,h=C.length)=>{C[p+1]=h},sab=v=>{let i=S.findIndex(q=>Object.is(q,v));if(i<0)i=S.push(v)-1;E('PUSH',i)},ti=t=>TN.indexOf(t),ara=a=>{for(let k=kap.length-1;k>=0;k--)if(kap[k].has(a))return kap[k].get(a)};
+  const cev=(a,b,l)=>{if(a===b)return;if(a[0]==='o'||b[0]==='o')hata('此处不能使用该对象',l);if(typeof a==='object'||typeof b==='object'){if(typeof a==='object'&&typeof b==='object')return;hata('此处不能使用数组',l)}if(a===b)return;if(a==='v')hata('该函数没有返回值',l);if(b==='s')return E('STR',ti(a));if(a==='s')hata('文本不能转换为数字',l);if(a==='fn'||b==='fn')hata('此处不能使用函数名',l);E('CEV',ti(b))};
+  const adi=n=>{if(!n.ad.startsWith('s.'))return n.ad;const t=tip(n.p[0]);return typeof t==='string'&&t[0]==='o'?t+n.ad.slice(1):n.ad},goster=a=>a.replace(/^(s|o\w+)\./,'.');
+  function tip(n){switch(n.k){case'say':return n.t;case'yazi':return's';case'ad':{const d=ara(n.v);if(d)return d.t;if(n.v in SBT)return'i16';if(n.v in FS)return'f';if(FN.has(n.v))return'fn';if(/^(PORT|PIN|DDR|TCCR|OCR|TIMSK|SREG)/.test(n.v))hata(`${n.v}：暂不支持直接访问寄存器`,n.l);hata(`"${n.v}" 未定义`,n.l)}
+    case'ind':{const t=tip(n.a);if(t==='s')return'i8';if(typeof t!=='object')hata('只有数组可以使用下标',n.l);return t.d}case'tek':{const t=tip(n.a);return n.op==='!'?'b1':ort(t,'i16')}case'art':return tip(n.a);case'cev':return n.t;case'boy':return'u16';case'vir':return tip(n.b);case'ata':return tip(n.a);
+    case'uclu':{const a=tip(n.a),b=tip(n.b);return a===b?a:a==='s'||b==='s'?'s':ort(a,b)}case'iki':{if(['&&','||','==','!=','<','>','<=','>='].includes(n.op))return'b1';const a=tip(n.a),b=tip(n.b);if(a==='s'||b==='s'){if(n.op==='+')return's';hata('文本不支持此运算',n.l)}return n.op==='<<'||n.op==='>>'?ort(a,'i16'):ort(a,b)}
+    case'cag':{const f=FN.get(n.ad);if(f)return f.t;const na=adi(n);if(/^(Serial\.print(ln)?|oLCDI?\.print)$/.test(na)||['bitWrite','bitSet','bitClear'].includes(n.ad))return'v';const k=Object.hasOwn(K,na)&&K[na];if(!k)hata(`${goster(na)}() 未知`,n.l);return k.t==='='?n.p.map(tip).reduce(ort,'i16'):k.t}}hata('意外的表达式',n.l)}
+  const boy=t=>typeof t==='object'?t.n*boy(t.d):BOY[t]||2;
+  function sabit(n){if(!n)return;if(n.k==='say')return n.v;if(n.k==='ad')return ara(n.v)?ara(n.v).s:SBT[n.v];if(n.k==='boy')return boyu(n);if(n.k==='cev')return sabit(n.a);if(n.k==='tek'&&n.op==='-'){const a=sabit(n.a);return a===undefined?a:-a}if(n.k==='iki'){const a=sabit(n.a),b=sabit(n.b);if(a===undefined||b===undefined)return;const r={'+':a+b,'-':a-b,'*':a*b,'/':tip(n)==='f'?a/b:Math.trunc(a/b),'%':a%b,'<<':a<<b,'>>':a>>b}[n.op];return r}}
+  const boyu=n=>boy(n.a.k==='tur'?n.a.t:n.a.k==='yazi'?{d:'i8',n:n.a.v.length+1}:tip(n.a));
+  function hedef(n){if(n.k==='ad'){const d=ara(n.v);if(!d)tip(n),hata(`"${n.v}" 不能修改`,n.l);if(d.c)hata(`"${n.v}" 是 const，不能修改`,n.l);if(typeof d.t==='object')hata('不能对整个数组赋值',n.l);return d}if(n.k==='ind'){if(tip(n.a)==='s')hata('不能修改文本中的单个字符',n.l);if(typeof tip(n)==='object')hata('不能对整个数组赋值',n.l);U(n.a);U(n.i);return null}hata('= 左侧必须是变量',n.l)}
+  const V=(n,t)=>{const a=U(n);cev(a,t,n.l)};
+  function U(n){satir=n.l||satir;const t=tip(n);switch(n.k){case'say':sab(n.v);break;case'yazi':sab(n.v);break;
+    case'ad':{const d=ara(n.v);if(d)E(d.y==='G'?'LG':'LL',d.i);else sab(n.v in SBT?SBT[n.v]:n.v in FS?Math.fround(FS[n.v]):FN.get(n.v).i);break}
+    case'ind':U(n.a);V(n.i,'i32');E('IDX');break;case'boy':sab(boyu(n));break;case'cev':V(n.a,n.t);break;case'vir':U(n.a);E('POP');U(n.b);break;
+    case'tek':if(n.op==='!'){V(n.a,'b1');E('DEG')}else{V(n.a,t);if(n.op==='-')E('EKSI',ti(t));if(n.op==='~')E('TERS',ti(t))}break;
+    case'art':{const d=hedef(n.a);if(t==='s')hata('文本不能自增',n.l);E(d?(d.y==='G'?'INCG':'INCL'):'INCI',d?d.i:0,(ti(t)<<2)|(n.d>0?2:0)|n.on);break}
+    case'ata':{const d=hedef(n.a);if(n.op){if(d)E(d.y==='G'?'LG':'LL',d.i);else{E('DUP2');E('IDX')}const y=t==='s'?'s':/<<|>>/.test(n.op)?ort(t,'i16'):ort(t,tip(n.b));if(t==='s'&&n.op!=='+')hata('文本不支持此运算',n.l);if(y!==t)E('CEV',ti(y));V(n.b,/<<|>>/.test(n.op)?'i16':y);satir=n.l;E(t==='s'?'BIR':IKI[n.op],ti(y));if(y!==t)E('CEV',ti(t))}else V(n.b,t);E(d?(d.y==='G'?'SG':'SL'):'SIDX',d?d.i:0);break}
+    case'uclu':{V(n.c,'b1');const a=E('JZ');V(n.a,t);const b=E('JMP');yama(a);V(n.b,t);yama(b);break}
+    case'iki':{if(n.op==='&&'||n.op==='||'){V(n.a,'b1');E('DUP');const a=E(n.op==='&&'?'JZ':'JNZ');E('POP');V(n.b,'b1');yama(a);break}const a=tip(n.a),b=tip(n.b);if(typeof a==='object'||typeof b==='object')hata('此处不能使用数组',n.l);if(a==='s'||b==='s'){if(t==='s'){V(n.a,'s');V(n.b,'s');E('BIR')}else{if(a!==b)hata('文本和数字不能比较',n.l);U(n.a);U(n.b);E(IKI[n.op])}break}
+      if(/<<|>>/.test(n.op)){V(n.a,t);V(n.b,'i16');E(IKI[n.op],ti(t));break}const y=ort(a,b);if(y==='f'&&/^[%&|^]$/.test(n.op))hata(`${n.op} 不能用于小数`,n.l);V(n.a,y);V(n.b,y);satir=n.l;E(IKI[n.op],ti(y));break}
+    case'cag':{const f=FN.get(n.ad);if(f){if(n.p.length!==f.p.length)hata(`${n.ad}() 需要 ${f.p.length} 个参数，实际 ${n.p.length} 个`,n.l);n.p.forEach((q,k)=>V(q,f.p[k].t));satir=n.l;E('CALL',f.i,f.p.length);break}
+      const na=adi(n);if(/^oLCDI?\.print$/.test(na)){if(n.p.length<2)hata('请在 .print() 中填入内容',n.l);U(n.p[0]);const y=U(n.p[1]);if(typeof y==='object'||y==='v'||y[0]==='o')hata('该值无法输出',n.l);if(n.p[2])V(n.p[2],'i16');E('YAZ',ti(y),4|(n.p[2]?2:0));break}
+      if(/^Serial\.print/.test(n.ad)){seri=true;const ln=n.ad.endsWith('ln')?1:0;if(!n.p.length){sab('');E('YAZ',ti('s'),ln);break}let y=U(n.p[0]);if(typeof y==='object')hata('数组不能直接输出',n.l);if(y==='v')hata('该函数没有返回值',n.l);if(n.p[1])V(n.p[1],'i16');E('YAZ',ti(y),ln|(n.p[1]?2:0));break}
+      if(['bitWrite','bitSet','bitClear'].includes(n.ad)){const [a,b,c]=n.p,bir={k:'iki',op:'<<',a:{k:'say',v:1,t:'u32',l:n.l},b,l:n.l},ac1={k:'ata',op:'|',a,b:bir,l:n.l},kp={k:'ata',op:'&',a,b:{k:'tek',op:'~',a:bir,l:n.l},l:n.l};U(n.ad==='bitSet'?ac1:n.ad==='bitClear'?kp:{k:'uclu',c,a:ac1,b:kp,l:n.l});break}
+      const k=K[na];if(n.ad.startsWith('Serial'))seri=true;if(n.p.length>k.p.length||n.p.length<(k.az??k.p.length))hata(`${goster(na)}() 的参数个数不对`,n.l);n.p.forEach((q,j)=>{const y=k.p[j];if(y==='fn'){if(U(q)!=='fn')hata('此处需要函数名',n.l)}else if(y==='dz'){if(typeof U(q)!=='object')hata('此处需要数组',n.l)}else V(q,y==='='?t:y)});satir=n.l;E('KIT',KA.indexOf(na),n.p.length);if(k.t!=='v'&&k.t!=='fn')E('CEV',ti(t));break}}
+    return t}
+  function bildirim(n,G0){for(const d of n.v){satir=d.l;if(kap.at(-1).has(d.ad))hata(`"${d.ad}" 重复定义`,d.l);if(d.t==='v')hata('变量不能是 void',d.l);let t=d.t;const gl=G0||d.st,o={y:gl?'G':'L',c:d.c};if(d.boy.length){if(t==='i8'&&d.ilk?.k==='yazi'){t='s'}else{const b=d.boy.map((q,j)=>{const v=q?sabit(q):j?undefined:d.ilk?.k==='liste'?d.ilk.v.length:undefined;if(!(v>0))hata('数组大小必须是常量',d.l);return v});for(let j=b.length-1;j>=0;j--)t={d:t,n:b[j]};if(boy(t)>2048)hata(`"${d.ad}" 超出 Uno 的 2 KB 内存`,d.l)}}
+      o.t=t;if(d.c&&typeof t==='string'&&d.ilk&&d.ilk.k!=='liste')o.s=sabit(d.ilk);o.i=gl?gs++:ls++;const yz=()=>E(gl?'SG':'SL',o.i),ok=()=>E(gl?'LG':'LL',o.i);
+      if(t[0]==='o'){const k=K[t+'.yeni'],p=d.nes||[];if(d.ilk)hata('该对象不能用 = 赋值',d.l);if(p.length>k.p.length||p.length<(k.az??k.p.length))hata(t==='oLCD'?'LiquidCrystal 需要引脚：lcd(rs, e, d4, d5, d6, d7)':t==='oLCDI'?'LiquidCrystal_I2C 需要：lcd(0x27, 16, 2)':t==='oDHT'?'DHT 需要：dht(pin, DHT11)':t==='oKP'?'Keypad 需要：Keypad(makeKeymap(keys), rows, cols, 4, 4)':'该对象的定义方式不对',d.l);p.forEach((q,j)=>{if(k.p[j]==='dz'){if(typeof U(q)!=='object')hata('此处需要数组',d.l)}else V(q,k.p[j])});E('KIT',KA.indexOf(t+'.yeni'),p.length);yz();E('POP');kap.at(-1).set(d.ad,o);continue}
+      if(typeof t==='object'){S.push(t);E('ARR',S.length-1);yz();E('POP');const kon=(L,yol,z)=>{if(L.k!=='liste')hata('数组的值要写在 { } 里',d.l);if(L.v.length>z.n)hata('数组的值太多',d.l);L.v.forEach((q,j)=>{if(typeof z.d==='object')kon(q,[...yol,j],z.d);else{ok();for(const y of yol){sab(y);E('IDX')}sab(j);V(q,z.d);E('SIDX');E('POP')}})};if(d.ilk)kon(d.ilk,[],t)}
+      else{if(d.ilk){if(d.ilk.k==='liste')hata('单个变量不能用列表赋值',d.l);V(d.ilk,t)}else sab(t==='s'?'':0);yz();E('POP')}kap.at(-1).set(d.ad,o)}}
+  const enumla=n=>{for(const q of n.v){const v=q.ilk?sabit(q.ilk):q.on?kap.at(-1).get(q.on).s+1:0;if(v===undefined)hata('enum 的值必须是常量',n.l);const o={y:'G',c:1,t:'i16',s:v,i:gs++};kap.at(-1).set(q.ad,o);satir=n.l;sab(v);E('SG',o.i);E('POP')}};
+  let dg=[];
+  function St(n){satir=n.l||satir;switch(n.k){case'blok':kap.push(new Map());n.v.forEach(St);kap.pop();break;case'bil':{if(n.v.some(d=>d.st)&&n.v.some(d=>d.st&&d.ilk)){// static ilk deger yalniz bir kez
+        const b=gs++;E('LG',b);const a=E('JNZ');bildirim(n);sab(1);E('SG',b);E('POP');yama(a)}else bildirim(n);break}case'enum':enumla(n);break;case'ifd':U(n.a);E('POP');break;
+    case'if':{V(n.c,'b1');const a=E('JZ');St(n.a);if(n.b){const b=E('JMP');yama(a);St(n.b);yama(b)}else yama(a);break}
+    case'while':{const b=C.length;V(n.c,'b1');const a=E('JZ');dg.push({b:[],c:[]});St(n.g);const d=dg.pop();d.c.forEach(p=>yama(p,b));E('JMP',b);yama(a);d.b.forEach(p=>yama(p));break}
+    case'do':{const b=C.length;dg.push({b:[],c:[]});St(n.g);const d=dg.pop();d.c.forEach(p=>yama(p));V(n.c,'b1');E('JNZ',b);d.b.forEach(p=>yama(p));break}
+    case'for':{kap.push(new Map());if(n.a)St(n.a);const b=C.length;let a=null;if(n.c){V(n.c,'b1');a=E('JZ')}dg.push({b:[],c:[]});St(n.g);const d=dg.pop();d.c.forEach(p=>yama(p));if(n.s){U(n.s);E('POP')}E('JMP',b);if(a!==null)yama(a);d.b.forEach(p=>yama(p));kap.pop();break}
+    case'switch':{kap.push(new Map());const s=ls++,t=ort(tip(n.c),'i16');V(n.c,t);E('SL',s);E('POP');const yer=new Map();let var1=null;for(const q of n.v)if(q.k==='case'){if(!q.e){var1=q;continue}E('LL',s);V(q.e,t);E('ES');yer.set(q,E('JNZ'))}const z=E('JMP');dg.push({b:[],c:null});for(const q of n.v){if(q.k==='case'){if(q===var1)yama(z);else yama(yer.get(q))}else St(q)}const d=dg.pop();if(!var1)yama(z);d.b.forEach(p=>yama(p));kap.pop();break}
+    case'break':if(!dg.length)hata('break 不在循环内',n.l);dg.at(-1).b.push(E('JMP'));break;case'continue':{const d=dg.findLast(q=>q.c);if(!d)hata('continue 不在循环内',n.l);d.c.push(E('JMP'));break}
+    case'return':if(n.a){if(fn.t==='v')hata('void 函数不能返回值',n.l);V(n.a,fn.t)}else sab(0);E('RET');break}}
+  for(const n of G)n.k==='enum'?enumla(n):bildirim(n,1);satir=0;E('CALL',FN.get('setup').i,0);E('POP');const bas=E('CALL',FN.get('loop').i,0);E('POP');E('JMP',bas);const adr=[],yerel=[];
+  for(const f of FN.values()){fn=f;ls=0;dg=[];kap.push(new Map());for(const p of f.p){if(p.ad)kap.at(-1).set(p.ad,{y:'L',i:ls,t:p.t});ls++}adr[f.i]=C.length;St(f.g);satir=f.l;sab(f.t==='s'?'':0);E('RET');yerel[f.i]=ls;kap.pop()}
+  return{oku:K.digitalRead,adc:K.analogRead,C:Int32Array.from(C),S,SA,adr,gs,seri,K:KA.map(k=>K[k])}}})();
+
+class Uno{ // sanal islemci; sureler us
+  constructor(P){this.P=P;this.t=0;this.z=0;this.olay=[];this.pc=0;this.y=[];this.F=[];this.L=[];this.G=new Array(P.gs).fill(0);this.bek=0;this.hata='';this.cikti='';this.gelen='';this.kes=[null,null];this.izin=true;this.kuyruk=[];this.eko={};this.isi={};this.V=new Array(20).fill(null);this.u=new Array(20).fill(0);this.p=Array.from({length:20},()=>({k:0,l:0,h:0,s:0,f:0,d:0,b:0,o:0}))}
+  bas(s){this.cikti=(this.cikti+s).slice(-6000);this.say=(this.say||0)+1}
+  pin(n){if(n>19){this.hata=`Uno 没有引脚 ${n}`;return{}}return this.p[n]}
+  sey(q,l){if(q.f){q.f=0}q.h+=q.l*(this.t-q.s);q.s=this.t;if(q.l!==l)this.kirli=2;if(q.l!==l&&this.olay.length<20000)this.olay.push([this.p.indexOf(q),l,this.t]);q.l=l}
+  servo(o){if(o.n<0)return;const q=this.pin(o.n);this.srv=true;q.f=50;q.d=o.us/2e4;q.b=0;q.l=0}
+  yarim(o,v){o.d.forEach((n,k)=>this.yaz(n,v>>k&1));this.yaz(o.e,1);this.yaz(o.e,0);this.t+=125}
+  lcd(o,rs,v){if(o.adr!==undefined){this.olay.push(['i',o.adr,rs,v]);this.t+=600}else{this.yaz(o.rs,rs);this.yarim(o,v>>4);this.yarim(o,v&15)}if(!rs&&v<4)this.t+=2000}
+  kip(n,k){const q=this.pin(n);if(q.k!==(k===1?1:0))this.kirli=2;q.k=k===1?1:0;if(k!==1)this.sey(q,k===2?1:0)}
+  yaz(n,v){this.sey(this.pin(n),v)}
+  pwm(n,v){const q=this.pin(n);q.k=1;v=v<0?v&255:v;if(v<=0||v>=255||![3,5,6,9,10,11].includes(n)||this.srv&&(n===9||n===10))return this.sey(q,v>=(v>=255?0:128)?1:0);this.sey(q,0);q.f=n===5||n===6?976.56:490.2;q.d=v/255;q.b=0}
+  ton(n,f,s){const q=this.pin(n);this.sey(q,0);if(f<31)return;q.f=f;q.d=.5;q.b=s?this.t+s*1e3:0}
+  oku(n){if(n>19)return this.pin(n)&&0;const q=this.p[n],v=this.V[n],e=this.eko[n];if(e&&this.t<e.b+400)return this.t>=e.a&&this.t<e.b?1:0;if(v===null)return q.k?q.l:q.l?1:q.o;if(v>2.6)q.o=1;else if(v<2.1)q.o=0;return q.o}
+  dht(o,h){this.t+=24000;const q=this.isi[o.n];return q&&q.tip===o.t?q[h]:NaN}
+  adc(n){if(n<6)n+=14;const v=this.V[n];if(n<14||n>19){this.hata='analogRead 请使用 A0–A5';return 0}if(v===null)return 250+Math.floor(Math.random()*160);return Math.max(0,Math.min(1023,Math.floor(v/(this.vcc||5)*1024)))}
+  cev(v,t){switch(t){case 0:return v?1:0;case 1:return v<<24>>24;case 2:return v&255;case 3:return v<<16>>16;case 4:return v&65535;case 5:return v|0;case 6:return v>>>0;case 7:return Math.fround(v)}return v}
+  yazi(v,t,b){if(t===8)return v;if(t===1&&!b)return String.fromCharCode(v);if(t===7)return Number.isFinite(v)?v.toFixed(b??2):Number.isNaN(v)?'nan':'inf';b??=10;return b===10?String(v):(v<0?v>>>0:v).toString(b).toUpperCase()}
+  // adim: V giris gerilimleri, dt us. Sonunda u[] ortalama cikis duzeyi (0-1)
+  adim(dt){const b0=this.z,son=this.z=b0+dt;this.olay=[];if(this.kirli)this.kirli--;for(const q of this.p){q.h=0;q.s=b0}
+    if(this.izin)this.kes.forEach((k,i)=>{if(!k)return;const y=this.oku(i+2),e=k.e;k.e=y;if(y!==e&&(k.k===1||k.k===2&&!y||k.k===3&&y)&&this.F.length<100){this.F.push([this.pc,this.L,this.bek,1]);this.L=[];this.pc=this.P.adr[k.f];this.bek=0}});
+    if(!this.hata)this.kos(son);if(this.t<son)this.t=son;
+    this.p.forEach((q,n)=>{q.h+=q.l*(son-q.s);if(q.f){if(q.b&&b0>=q.b){q.f=0;q.h=0}else{const H=x=>Math.floor(x)*q.d+Math.min(x-Math.floor(x),q.d),a=b0*1e-6*q.f,b=son*1e-6*q.f;q.h=(H(b)-H(a))/(b-a)*dt}}this.u[n]=Math.max(0,Math.min(1,q.h/dt))})}
+  kos(son){const {C,S,K,adr}=this.P,y=this.y,G=this.G;let n=0;
+    while(this.t<son){if(this.bek){if(this.bek>=son)return;if(this.bek>this.t)this.t=this.bek;this.bek=0}
+      if(++n>60000)return;const pc=this.pc,o=C[pc],a=C[pc+1],b=C[pc+2];this.pc=pc+3;this.t+=.19;
+      switch(o){case 0:y.push(S[a]);break;case 1:y.push(G[a]);break;case 2:G[a]=y[y.length-1];break;case 3:y.push(this.L[a]??0);break;case 4:this.L[a]=y[y.length-1];break;
+      case 5:{const i=y.pop(),d=y.pop();if(i<0||i>=d.length)return this.dur(pc,`下标越界：[${i}]，大小 ${d.length}`);y.push(typeof d==='string'?d.charCodeAt(i):d[i]);break}case 6:{const v=y.pop(),i=y.pop(),d=y.pop();if(i<0||i>=d.length)return this.dur(pc,`下标越界：[${i}]，大小 ${d.length}`);d[i]=v;y.push(v);break}
+      case 7:y.pop();break;case 8:y.push(y[y.length-1]);break;case 9:y.push(y[y.length-2],y[y.length-1]);break;case 10:this.pc=a;break;case 11:if(!y.pop())this.pc=a;break;case 12:if(y.pop())this.pc=a;break;
+      case 13:if(this.F.length>120)return this.dur(pc,'内存溢出：递归过深');this.F.push([this.pc,this.L,0,0]);this.L=b?y.splice(-b):[];this.pc=adr[a];this.t+=.8;break;
+      case 14:{const f=this.F.pop();this.pc=f[0];this.L=f[1];if(f[3]){y.pop();this.bek=f[2]}break}
+      case 15:{const k=K[a];if(this.kirli&&(k===this.P.oku||k===this.P.adc)){this.pc=pc;if(this.t<son)this.t=son;return} // cikis yeni degisti: devre otursun, sonra oku
+        const v=b?y.slice(-b):[],don=k.f(this,v);if(don===BEKLE&&!this.hata){this.pc=pc;if(this.t<son)this.t=son;return}if(b)y.length-=b;this.t+=k.c;y.push(don===BEKLE?0:don??0);if(this.kuyruk.length){for(const [p,q] of this.kuyruk)this.yaz(p,q);this.kuyruk=[]}if(this.hata)return this.dur(pc,this.hata);break}
+      case 16:y.push(this.cev(y.pop(),a));break;case 17:{const f=t=>Array.from({length:t.n},()=>typeof t.d==='object'?f(t.d):t.d==='s'?'':t.d==='oServo'?{n:-1,us:1500}:0);y.push(f(S[a]));break}
+      case 18:case 19:case 20:{const t=b>>2,d=b&2?1:-1;let D,i=a;if(o===18)D=G;else if(o===19)D=this.L;else{i=y.pop();D=y.pop();if(i<0||i>=D.length)return this.dur(pc,`下标越界：[${i}]，大小 ${D.length}`)}const e=D[i]??0,v=D[i]=this.cev(e+d,t);y.push(b&1?v:e);break}
+      case 21:{const f=b&2?y.pop():undefined;if(b&4){const w=this.yazi(y.pop(),a,f),o=y.pop();for(const k of a===1&&f===undefined?[w.charCodeAt(0)&255]:new TextEncoder().encode(w))this.lcd(o,1,k);y.push(0);break}this.bas(this.yazi(y.pop(),a,f)+(b&1?'\n':''));this.t+=8;y.push(0);break}case 22:y.push(this.yazi(y.pop(),a));break;case 23:y.push(this.cev(-y.pop(),a));break;case 24:y.push(y.pop()?0:1);break;case 25:y.push(this.cev(~y.pop(),a));break;
+      default:{const r=y.pop(),l=y.pop();let v;if(a===7&&o<34)this.t+=o===33?30:7;switch(o){case 30:v=this.cev(l+r,a);break;case 31:v=this.cev(l-r,a);break;case 32:v=a===5?Math.imul(l,r):a===6?Math.imul(l,r)>>>0:this.cev(l*r,a);break;
+        case 33:v=a===7?Math.fround(l/r):r?this.cev(Math.trunc(l/r),a):-1;if(a<7)this.t+=a>4?38:13;break;case 34:v=r?l%r:l;this.t+=a>4?38:13;break;case 35:v=this.cev(l&r,a);break;case 36:v=this.cev(l|r,a);break;case 37:v=this.cev(l^r,a);break;case 38:v=this.cev(r>31?0:l<<r,a);break;case 39:v=this.cev(a===6?l>>>r:l>>r,a);break;
+        case 40:v=l===r?1:0;break;case 41:v=l!==r?1:0;break;case 42:v=l<r?1:0;break;case 43:v=l>r?1:0;break;case 44:v=l<=r?1:0;break;case 45:v=l>=r?1:0;break;case 46:v=l+r}y.push(v)}}}}
+  dur(pc,m){this.hata=`第 ${this.P.SA[pc/3]} 行：${m}`}
+}
+if(typeof module!=='undefined')module.exports={inoDerle,Uno};
+// Kucuk devre cozucu: dugum gerilimleri + Newton, kondansatorlerde geri Euler. Entegreler davranis modeli.
+const VT=.02585,GMIN=1e-9;
+class Devre{
+  constructor(){this.ad=new Map();this.v=[];this.e=[];this.t=0;this.gnd=null}
+  n(a){if(!this.ad.has(a)){this.ad.set(a,this.ad.size);this.v.push(0)}return this.ad.get(a)}
+  R(a,b,r){this.e.push({k:'R',a:this.n(a),b:this.n(b),g:1/r});return this.e.at(-1)}
+  V(a,b,v,rs=.2){this.e.push({k:'V',a:this.n(a),b:this.n(b),v,g:1/rs});return this.e.at(-1)}
+  I(a,b,i){this.e.push({k:'I',a:this.n(a),b:this.n(b),i});return this.e.at(-1)}
+  C(a,b,c){this.e.push({k:'C',a:this.n(a),b:this.n(b),c,u:0});return this.e.at(-1)}
+  D(a,b,is=1e-12,nn=1.8){this.e.push({k:'D',a:this.n(a),b:this.n(b),is,nn,u:0});return this.e.at(-1)}
+  Q(c,b,e,bf=250,pol=1){this.e.push({k:'Q',pol,c:this.n(c),b:this.n(b),e:this.n(e),bf,br:4,is:2e-14,u1:0,u2:0});return this.e.at(-1)}
+  L(a,b,h,s){this.e.push({k:'L',a:this.n(a),b:this.n(b),h,s});return this.e.at(-1)}
+  M(d,g,s,K,vt,pol=1){this.e.push({k:'M',d:this.n(d),q:this.n(g),s:this.n(s),K,vt,pol,u:0});return this.e.at(-1)}
+  IC(f){this.e.push({k:'IC',f});return this.e.at(-1)}
+  coz(dt){
+    const N=this.v.length;let v=this.v.slice();if(this.mat?.length!==N)this.mat=Array.from({length:N},()=>new Float64Array(N+1));
+    for(let it=0;it<60;it++){
+      const A=this.mat;for(const q of A)q.fill(0);this.sayac=(this.sayac||0)+1;
+      const g=(a,b,x)=>{A[a][a]+=x;A[b][b]+=x;A[a][b]-=x;A[b][a]-=x},i=(a,b,x)=>{A[a][N]-=x;A[b][N]+=x}; // x: a'dan b'ye akim
+      for(let q=0;q<N;q++)A[q][q]+=GMIN;
+      let sinir=false,izin=true;const degis=()=>{if(!izin||it>=45)return false;izin=false;return sinir=true}; // her turda tek kapi degisir: gercekte de hepsi ayni anda donmez
+      const lim=(yeni,eski,vt,is)=>{const kr=vt*Math.log(vt/(1.414*is));if(yeni>kr&&Math.abs(yeni-eski)>2*vt){sinir=true;return eski>0?eski+vt*Math.log1p(Math.max((yeni-eski)/vt,-.9)):vt*Math.log(Math.max(yeni,vt)/vt)}return yeni};
+      for(const e of this.e){
+        if(e.k==='R')g(e.a,e.b,e.g);
+        else if(e.k==='V'){g(e.a,e.b,e.g);i(e.a,e.b,-e.g*e.v)}
+        else if(e.k==='I')i(e.a,e.b,e.i);
+        else if(e.k==='C'){if(dt){const x=e.c/dt;g(e.a,e.b,x);i(e.a,e.b,-x*e.u)}}
+        else if(e.k==='L'){const x=(dt||1)/e.h;g(e.a,e.b,x);i(e.a,e.b,e.s.i)}
+        else if(e.k==='M'){ // MOSFET, kare yasasi; savak ile kaynak yer degistirebilir
+          const P=e.pol;let d=e.d,s=e.s;if(P*(v[d]-v[s])<0)[d,s]=[s,d];let ug=P*(v[e.q]-v[s]);if(Math.abs(ug-e.u)>2){ug=e.u+2*Math.sign(ug-e.u);sinir=true}e.u=ug;
+          const ud=P*(v[d]-v[s]),o=ug-e.vt;let id=0,gm=0,gd=1e-9;if(o>0){if(ud<o){id=e.K*(o*ud-ud*ud/2);gm=e.K*ud;gd+=e.K*(o-ud)}else{const l=1+.01*(ud-o);id=e.K*o*o/2*l;gm=e.K*o*l;gd+=e.K*o*o/2*.01}}
+          g(d,s,gd);A[d][e.q]+=gm;A[d][s]-=gm;A[s][e.q]-=gm;A[s][s]+=gm;i(d,s,P*(id-gm*ug-(gd-1e-9)*ud))}
+        else if(e.k==='D'){const vt=VT*e.nn,u=e.u=lim(v[e.a]-v[e.b],e.u,vt,e.is),x=Math.exp(Math.min(u/vt,80)),gd=e.is*x/vt+1e-12,id=e.is*(x-1);g(e.a,e.b,gd);i(e.a,e.b,id-gd*u)}
+        else if(e.k==='Q'){const P=e.pol,u1=e.u1=lim(P*(v[e.b]-v[e.e]),e.u1,VT,e.is),u2=e.u2=lim(P*(v[e.b]-v[e.c]),e.u2,VT,e.is),x1=Math.exp(Math.min(u1/VT,60)),x2=Math.exp(Math.min(u2/VT,60));
+          const gf=e.is*x1/VT,gr=e.is*x2/VT,ic=e.is*(x1-x2);
+          g(e.b,e.e,gf/e.bf+1e-12);i(e.b,e.e,P*(e.is*(x1-1)/e.bf-gf/e.bf*u1));g(e.b,e.c,gr/e.br+1e-12);i(e.b,e.c,P*(e.is*(x2-1)/e.br-gr/e.br*u2));
+          A[e.c][e.b]+=gf-gr;A[e.c][e.e]-=gf;A[e.c][e.c]+=gr;A[e.e][e.b]-=gf-gr;A[e.e][e.e]+=gf;A[e.e][e.c]-=gr;i(e.c,e.e,P*(ic-gf*u1+gr*u2))}
+        else e.f({A,degis,g,i,t:this.t+(dt||0),v:a=>v[this.n(a)],n:a=>this.n(a),it,dt})}
+      if(this.gnd!==null){const q=this.n(this.gnd);A[q][q]+=1e6}
+      for(let c=0;c<N;c++){let p=c,b=Math.abs(A[c][c]);for(let r=c+1;r<N;r++){const y=Math.abs(A[r][c]);if(y>b){b=y;p=r}}if(p!==c){const z=A[c];A[c]=A[p];A[p]=z}const C=A[c],d=1/C[c];for(let r=c+1;r<N;r++){const R=A[r];if(R[c]!==0){const f=R[c]*d;for(let k=c;k<=N;k++)R[k]-=f*C[k]}}}
+      const w=new Array(N);for(let r=N-1;r>=0;r--){let s=A[r][N];for(let k=r+1;k<N;k++)s-=A[r][k]*w[k];w[r]=s/A[r][r]}
+      let f=0;for(let q=0;q<N;q++)f=Math.max(f,Math.abs(w[q]-v[q]));v=w;if(f<1e-6&&!sinir&&it>0)break}
+    this.v=v;if(dt){this.t+=dt;for(const e of this.e)if(e.k==='C')e.u=v[e.a]-v[e.b];else if(e.k==='L')e.s.i+=dt/e.h*(v[e.a]-v[e.b])}
+  }
+  u(a,b){return this.v[this.n(a)]-this.v[this.n(b)]}
+}
+
+// ---------- parca kitapligi: gercek bacak numaralariyla ----------
+const iki={1:[-40,0],2:[40,0]},dip=(n,ad)=>{const h=n/2,o={},y0=-Math.floor(h/2)*20;for(let k=0;k<h;k++){o[k+1]=[-80,y0+k*20];o[n-k]=[80,y0+k*20]}return{uc:o,ad,n}};
+function regulator(c,I,O,J,uref,dus,ro){const s={b:1};c.IC(({A,g,i,v,n,it})=>{const a=n(I),o=n(O),j=n(J),vi=v(I),vj=v(J),vo=v(O),q=1/ro,h1=vj+uref,h2=vi-dus,ak=q*(Math.min(h1,h2)-vo);
+  if(!it)s.b=1;else if(it<45){const I=q*((s.b===1?h1:h2)-vo);
+    if(s.b===0){if(ak>0)s.b=h2<h1?2:1}else if(s.b===3){if(ak<0)s.b=h2<h1?2:1}else if(I<-1e-9)s.b=0;else if(s.b===1&&h2<h1-1e-9)s.b=2;else if(s.b===2&&h1<h2-1e-9)s.b=1;else if(I>1.5)s.b=3}
+  if(s.b===3)i(a,o,1.5);else if(s.b===0)g(a,o,1e-7);else if(s.b===2){g(a,o,q);i(a,o,-dus*q)}else{A[a][o]-=q;A[a][j]+=q;A[o][o]+=q;A[o][j]-=q;i(a,o,uref*q)}})}
+const KAPI=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]];
+// ortak: lojik giris esigi beslemenin yarisi, cikis 50 ohm
+function lojik(c,x,vcc,gnd,cik,zayif,e0=.485,e1=.515){c.R(x(vcc),x(gnd),1e6);const s={},bac=Object.keys(PARCA[c.tur].uc);c.IC(({g,v,n,it,degis})=>{const G=v(x(gnd)),V=v(x(vcc))-G;for(const k in cik){const y=V>1.8&&!!cik[k](p=>v(x(p))-G>V*(s[k+':'+p]?e0:e1));if(y!==!!s[k]&&degis()){s[k]=y;for(const p of bac)s[k+':'+p]=v(x(p))-G>V/2}}for(const k in cik)g(n(x(k)),n(x(V>1.8&&s[k]?vcc:gnd)),V>1.8?(zayif?V/4000:1/50):1e-7)})}
+const dort=f=>(c,x)=>lojik(c,x,14,7,Object.fromEntries(KAPI.map(([a,b,q])=>[q,L=>f(L(a),L(b))])));
+const PARCA={
+BAT:{ad:'直流电源',uc:iki,val:9,br:'V',kur:(c,x,p)=>{p.e=c.V(x(1),x(2),p.val,.1)}},
+GND:{ad:'接地',uc:{1:[0,0]},kur:()=>{}},
+R:{ad:'电阻',uc:iki,val:1e3,br:'Ω',kur:(c,x,p)=>c.R(x(1),x(2),Math.max(.01,p.val))},
+C:{ad:'电容',uc:iki,val:10e-6,br:'F',kur:(c,x,p)=>c.C(x(1),x(2),Math.max(1e-12,p.val))},
+LED:{ad:'LED',uc:iki,kur:(c,x,p)=>{p.e=c.D(x(1),x(2),1e-18,2)}},
+D:{ad:'二极管 1N4007',uc:iki,kur:(c,x)=>c.D(x(1),x(2),7e-9,1.8)},
+SW:{ad:'开关',uc:iki,ac:1,kur:(c,x,p)=>{p.r=c.R(x(1),x(2),p.on?.02:1e9)}},
+POT:{ad:'电位器',uc:{1:[-40,0],3:[40,0],2:[0,-40]},val:10e3,br:'Ω',ayar:1,kur:(c,x,p)=>{const k=Math.min(.999,Math.max(.001,p.k??.5));c.R(x(1),x(2),p.val*k);c.R(x(2),x(3),p.val*(1-k))}},
+NPN:{ad:'BC547 (NPN)',uc:{B:[-40,0],C:[20,-40],E:[20,40]},kur:(c,x)=>c.Q(x('C'),x('B'),x('E'))},
+PNP:{ad:'BC557 (PNP)',uc:{B:[-40,0],E:[20,-40],C:[20,40]},kur:(c,x)=>c.Q(x('C'),x('B'),x('E'),250,-1)},
+'7805':{ad:'7805',uc:{IN:[-60,0],GND:[0,40],OUT:[60,0]},kutu:[40,20],kur:(c,x)=>{c.R(x('IN'),x('GND'),2700);c.R(x('OUT'),x('GND'),5600);regulator(c,x('IN'),x('OUT'),x('GND'),5,1.8,.02)}},
+'555':{...dip(8,'NE555'),pin:{1:'GND',2:'TRG',3:'OUT',4:'RST',5:'CTL',6:'THR',7:'DIS',8:'VCC'},kur:(c,x,p)=>{c.R(x(8),x(5),5e3);c.R(x(5),x(1),10e3);c.R(x(4),x(8),1e5);const s=p.s??={q:0};c.IC(({g,i,v,n,it})=>{const G0=v(x(1)),V=v(x(8))-G0;if(it===0){if(V<3)s.q=0;else{const ct=v(x(5))-G0;if(v(x(6))-G0>ct)s.q=0;if(v(x(2))-G0<ct/2)s.q=1;if(v(x(4))-G0<.7)s.q=0}}
+  const G=n(x(1)),O=n(x(3)),H=n(x(8));if(s.q){g(O,H,1/12);i(O,H,1.3/12)}else{g(O,G,1/12);g(n(x(7)),G,1/12)}})}},
+LM358:{...dip(8,'LM358'),pin:{1:'OUT1',2:'IN1−',3:'IN1+',4:'V−',5:'IN2+',6:'IN2−',7:'OUT2',8:'V+'},kur:(c,x)=>{c.R(x(8),x(4),1e4);for(const [o,m,p] of [[1,2,3],[7,6,5]]){const s={b:0};c.IC(({A,g,i,v,n,it})=>{const G=v(x(4)),ust=Math.max(0,v(x(8))-G-1.4),K=2e4,vd=v(x(p))-v(x(m)),vo=v(x(o))-G,O=n(x(o)),B=n(x(4)),q=1/50;
+  // bolge: 0 dogrusal, 1 ust doyma, -1 alt doyma. Dogrusal coz, sinir asilirsa doyur, giris ters donerse geri don.
+  // Doymadan cikip ayni doymaya donmek pozitif geri beslemedir (Schmitt): karsi uca atla.
+  if(!it)s.on=0;if(it&&it<40){if(s.b===0){const y=vo>ust+1e-3?1:vo<-1e-3?-1:0;s.b=y&&y===s.on?-y:y;s.on=0}else if(s.b===1?vd*K<ust:vd>0){s.on=s.b;s.b=0}}
+  g(O,B,q);if(s.b===1)i(O,B,-ust*q);else if(s.b===0){A[O][n(x(p))]-=q*K;A[O][n(x(m))]+=q*K;A[B][n(x(p))]+=q*K;A[B][n(x(m))]-=q*K}})}}},
+'74HC00':{...dip(14,'74HC00'),alt:'4 x NAND',kur:dort((a,b)=>!(a&&b))},
+'74HC08':{...dip(14,'74HC08'),alt:'4 x AND',kur:dort((a,b)=>a&&b)},
+'74HC32':{...dip(14,'74HC32'),alt:'4 x OR',kur:dort((a,b)=>a||b)},
+'74HC86':{...dip(14,'74HC86'),alt:'4 x XOR',kur:dort((a,b)=>a!==b)},
+'74HC04':{...dip(14,'74HC04'),alt:'6 x NOT',kur:(c,x)=>lojik(c,x,14,7,Object.fromEntries([[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]].map(([a,q])=>[q,L=>!L(a)])))},
+'4017':{...dip(16,'CD4017'),alt:'十进制计数器',pin:{1:'Q5',2:'Q1',3:'Q0',4:'Q2',5:'Q6',6:'Q7',7:'Q3',8:'GND',9:'Q8',10:'Q4',11:'Q9',12:'CO',13:'EN',14:'CLK',15:'RST',16:'VCC'},kur:(c,x,p)=>{const s=p.s??={n:0,ck:false},Q=[3,2,4,7,10,1,5,6,9,11],o={};c.IC(({v,it})=>{if(it)return;const G=v(x(8)),V=v(x(16))-G,L=q=>V>1.8&&v(x(q))-G>V/2,ck=L(14)&&!L(13);if(ck&&!s.ck)s.n=(s.n+1)%10;s.ck=ck;if(L(15))s.n=0});Q.forEach((b,k)=>o[b]=()=>s.n===k);o[12]=()=>s.n<5;lojik(c,x,16,8,o,1)}},
+'4026':{...dip(16,'CD4026'),alt:'数码管计数器',pin:{1:'CLK',2:'INH',3:'DEI',4:'DEO',5:'CO',6:'f',7:'g',8:'GND',9:'d',10:'a',11:'e',12:'b',13:'c',14:'UCS',15:'RST',16:'VCC'},kur:(c,x,p)=>{const s=p.s??={n:0,ck:false},o={};c.IC(({v,it})=>{if(it)return;const G=v(x(8)),V=v(x(16))-G,L=q=>V>1.8&&v(x(q))-G>V/2,ck=L(1)&&!L(2);if(ck&&!s.ck)s.n=(s.n+1)%10;s.ck=ck;if(L(15))s.n=0});for(const [b,h] of [[10,'a'],[12,'b'],[13,'c'],[9,'d'],[11,'e'],[6,'f'],[7,'g']])o[b]=L=>L(3)&&RAKAM[s.n].includes(h);o[4]=L=>L(3);o[5]=()=>s.n<5;o[14]=()=>s.n!==2;lojik(c,x,16,8,o,1)}},
+// ortak katot, 10 bacak (5161AS dizilisi)
+'7SEG':{...dip(10,'5161AS'),pin:{1:'e',2:'d',3:'COM',4:'c',5:'dp',6:'b',7:'a',8:'COM',9:'f',10:'g'},kur:(c,x,p)=>{c.R(x(3),x(8),.02);p.e7={};for(const b of [1,2,4,5,6,7,9,10])p.e7[PARCA['7SEG'].pin[b]]=c.D(x(b),x(3),1e-18,2)}},
+// Isaret ureteci, 50 ohm. val: frekans, a.g: tepe genlik, a.o: ofset, a.d: dalga
+SIG:{ad:'信号源',uc:iki,val:50,br:'Hz',a:{d:'sin',g:5,o:0},kur:(c,x,p)=>{const a=p.a??{d:'sin',g:5,o:0};let e;c.IC(({t,it})=>{if(it)return;const f=(t*p.val)%1;e.v=a.o+a.g*(a.d==='kare'?(f<.5?1:-1):a.d==='ucgen'?(f<.25?4*f:f<.75?2-4*f:4*f-4):Math.sin(2*Math.PI*f))});e=c.V(x(1),x(2),0,50)}},
+// Mantik seviyesi N MOSFET ve P MOSFET: kanal + seri savak direnci + govde diyotu + kapi sigasi
+NMOS:{ad:'IRLZ44N (N MOSFET)',uc:{G:[-40,0],D:[20,-40],S:[20,40]},kur:(c,x,p)=>{c.R(x('D'),p.id+'#',.018);c.M(p.id+'#',x('G'),x('S'),50,1.6);c.D(x('S'),x('D'),1e-10,1.4);c.C(x('G'),x('S'),1.7e-9)}},
+PMOS:{ad:'IRF9540N (P MOSFET)',uc:{G:[-40,0],S:[20,-40],D:[20,40]},kur:(c,x,p)=>{c.R(x('D'),p.id+'#',.08);c.M(p.id+'#',x('G'),x('S'),4,3.2,-1);c.D(x('D'),x('S'),1e-10,1.5);c.C(x('G'),x('S'),1.3e-9)}},
+// LM317: OUT, ADJ'nin 1.25 V ustunde tutulur; 1.7 V dusum, 1.5 A sinir, ADJ'den 50 uA
+LM317:{ad:'LM317',uc:{IN:[-60,0],ADJ:[0,40],OUT:[60,0]},kutu:[40,20],kur:(c,x)=>{regulator(c,x('IN'),x('OUT'),x('ADJ'),1.25,1.7,.02);c.IC(({i,v,n})=>i(n(x('IN')),n(x('ADJ')),Math.max(0,Math.min(50e-6,(v(x('IN'))-v(x('ADJ')))*2e-5))))}},
+// Songle SRD tipi role: bobin gucu 0.36 W, %75'te ceker, %10'da birakir, 6 ms hareket suresi
+RLY:{ad:'继电器 SRD',uc:{A1:[-40,-60],A2:[-40,60],COM:[20,60],NC:[0,-60],NO:[40,-60]},pin:{A1:'线圈',A2:'线圈',COM:'公共端',NC:'常闭',NO:'常开'},kutu:[56,40],val:5,br:'V',kur:(c,x,p)=>{const s=p.s??={i:0,k:0,h:0},r=p.val*p.val/.36,o=p.id+'#';c.R(x('A1'),o,r);c.L(o,x('A2'),r*.0015,s);c.R(o,x('A2'),5e3);
+  c.IC(({g,n,it,dt})=>{if(!it&&dt){const u=Math.abs(s.i)*r/p.val;if(u>.75)s.h=1;else if(u<.1)s.h=0;s.k=Math.max(0,Math.min(1,s.k+(s.h?dt:-dt)/.006))}g(n(x('COM')),n(x('NC')),s.k<=0?20:1e-9);g(n(x('COM')),n(x('NO')),s.k>=1?20:1e-9)})}}};
+// Arduino Uno: USB'den beslenir. Cikis 25 ohm, dahili cekme 35k, yalniz bagli bacaklar hesaba girer.
+const UB=(()=>{const o={'3V3':[-120,-120],'5V':[-120,-100],GND:[-120,-80],GND2:[-120,-60],VIN:[-120,-40],GND3:[120,-140]};for(let k=0;k<6;k++)o['A'+k]=[-120,20+k*20];for(let k=0;k<14;k++)o['D'+k]=[120,140-k*20];return o})();
+PARCA.UNO={ad:'Arduino Uno',uc:UB,yan:1,kutu:[100,156],kur:(c,x,p)=>{const V5=x('5V'),G=x('GND');p.e=c.V(V5,G,5,.3);if(c.bagli(p,'3V3'))c.V(x('3V3'),G,3.3,.5);if(c.bagli(p,'VIN'))c.R(x('VIN'),G,300);
+  p.prog??=inoDerle(p.kod);const u=p.s??=new Uno(p.prog),L=[];for(let k=0;k<20;k++){const a=k<14?'D'+k:'A'+(k-14);if(c.bagli(p,a))L.push([k,x(a)]);else u.V[k]=null}
+  (c.uno??=[]).push({u,m:new Map(L.map(([k,a])=>[a,k]))});c.IC(({g,i,v,n,it,dt})=>{const g0=v(G);if(!it&&dt){u.vcc=Math.max(1,v(V5)-g0);for(const [k,a] of L)u.V[k]=v(a)-g0;if(u.hazir)u.adim(dt*1e6);u.hazir=1}
+    for(const [k,a] of L){const q=u.p[k],N=n(a),Z=n(G);if(q.k||q.f){g(N,Z,.04);i(N,Z,-.04*5*u.u[k])}else if(q.l){g(N,Z,1/35e3);i(N,Z,-5/35e3)}else g(N,Z,1e-8)}})}};
+// Buton: basiliyken kapali. Sayfa p.e.g degerini degistirir.
+PARCA.BTN={ad:'按钮',uc:iki,kur:(c,x,p)=>{p.e=c.R(x(1),x(2),p.bas?.05:1e9)}};
+// SG90: isaretteki darbe suresini olcer (544-2400 us = 0-180 derece), 4.8 V'ta 60 derece/0.1 sn
+PARCA.SRV={ad:'Servo SG90',uc:{GND:[-60,20],VCC:[-60,0],SIG:[-60,-20]},yan:1,kutu:[40,42],kur:(c,x,p)=>{const s=p.s??={a:90,h:90,i:0,m:0,g:0};c.R(x('SIG'),x('GND'),1e5);c.IC(({g,v,n,it,dt})=>{const G=v(x('GND')),V=v(x('VCC'))-G;if(!it&&dt){const u=v(x('SIG'))-G;
+  if(u>.1){s.i+=u*dt;s.m=Math.max(s.m,u)}else if(s.i>0){const w=s.i/s.m*1e6;if(s.m>2.4&&w>400&&w<2700){s.h=Math.max(0,Math.min(180,(w-544)/1856*180));s.var=1}s.i=s.m=0}
+  const d=s.h-s.a,y=V>3.5?600*Math.min(1.25,V/4.8)*dt:0;s.g=s.var&&Math.abs(d)>.3&&y?1:0;if(s.g)s.a+=Math.sign(d)*Math.min(Math.abs(d),y)}g(n(x('VCC')),n(x('GND')),s.g?1/25:1/500)})}};
+// HD44780 ekran denetleyicisi
+class Ekran{constructor(){this.sur=0;this.sifir()}
+  sifir(){this.dd=new Uint8Array(128).fill(32);this.cg=new Uint8Array(64);this.ac=0;this.cgm=false;this.on=0;this.m4=false;this.nib=null;this.kay=0;this.yon=1;this.iki=false;this.kurulu=false;this.L={};this.guc=false;this.bl=0;this.sur++}
+  ilerle(){if(this.cgm){this.ac=this.ac+1&63;return}this.ac+=this.yon;if(this.ac===0x28)this.ac=0x40;if(this.ac===0x68)this.ac=0;if(this.ac<0)this.ac=0x67;if(this.ac===0x3f)this.ac=0x27}
+  yaz(rs,b){this.sur++;if(rs){if(this.cgm)this.cg[this.ac&63]=b&31;else this.dd[this.ac&127]=b;return this.ilerle()}
+    if(b>=128){this.ac=b&127;this.cgm=false}else if(b>=64){this.ac=b&63;this.cgm=true}else if(b>=32){this.m4=!(b&16);this.nib=null;this.iki=!!(b&8);this.kurulu=true}else if(b>=16){if(b&8)this.kay=(this.kay+(b&4?39:1))%40;else this.ac=this.ac+(b&4?1:-1)&127}else if(b>=8)this.on=b&7;else if(b>=4)this.yon=b&2?1:-1;else{this.ac=0;this.cgm=false;this.kay=0;if(b===1){this.dd.fill(32);this.yon=1}}}
+  dusen(){const L=this.L,h=L.D7<<7|L.D6<<6|L.D5<<5|L.D4<<4;if(L.RW)return;if(!this.m4)return this.yaz(L.RS,h|L.D3<<3|L.D2<<2|L.D1<<1|L.D0);if(this.nib===null)this.nib=h;else{const b=this.nib|h>>4;this.nib=null;this.yaz(L.RS,b)}}}
+function hatlar(c,x,p,s,adlar,G,V,v,f){const b=a=>c.bagli(p,a),U=c.uno||[];for(const a of adlar)if(!U.some(q=>b(a)&&q.m.has(x(a)))){const y=b(a)&&v(x(a))-G>V/2?1:0,e=s.L[a];s.L[a]=y;if(e!==undefined&&e!==y)f(a,y,0)}
+  for(const {u,m} of U){const y={};let var1=false;for(const a of adlar)if(b(a)&&m.has(x(a))){(y[m.get(x(a))]??=[]).push(a);var1=true;s.L[a]??=u.p[m.get(x(a))].l}if(var1)for(const [k,l,t] of u.olay)if(y[k])for(const a of y[k])if(s.L[a]!==l){s.L[a]=l;f(a,l,t,u)}}}
+const LB=['VSS','VDD','V0','RS','RW','E','D0','D1','D2','D3','D4','D5','D6','D7','A','K'];
+PARCA.LCD={ad:'LCD 16x2',uc:Object.fromEntries(LB.map((a,k)=>[a,[-150+k*20,90]])),yan:'y',kutu:[170,70],kur:(c,x,p)=>{const s=p.s??=new Ekran(),G=x('VSS'),b=a=>c.bagli(p,a),L=LB.slice(3,14);c.R(x('VDD'),G,3300);if(b('V0'))c.R(x('V0'),x('VDD'),2e4);for(const a of L)if(b(a))c.R(x(a),x('VDD'),1e5);if(b('A')&&b('K')){c.R(x('A'),p.id+'#a',100);c.D(p.id+'#a',x('K'),1e-22,2.2)}
+  c.IC(({v,it,dt})=>{if(it||!dt)return;const g=v(G),V=v(x('VDD'))-g;if(V<4||!b('VSS')){if(s.guc)s.sifir();s.k=0;s.isik=0;return}s.guc=true;s.k=b('V0')?Math.max(0,Math.min(1,(V-(v(x('V0'))-g)-2.8)/1.2)):0;s.isik=b('A')&&b('K')&&v(x('A'))-v(x('K'))>2.6?1:0;
+    for(const a of L)if(!(c.uno||[]).some(q=>b(a)&&q.m.has(x(a))))s.L[a]=b(a)?(v(x(a))-g>V/2?1:0):1;
+    for(const {u,m} of c.uno||[]){const y={};let var1=false;for(const a of L)if(b(a)&&m.has(x(a))){(y[m.get(x(a))]??=[]).push(a);var1=true;s.L[a]??=0}if(var1)for(const [k,l] of u.olay)if(y[k])for(const a of y[k]){const e=s.L[a];s.L[a]=l;if(a==='E'&&e&&!l)s.dusen()}}})}};
+PARCA.LCDI={ad:'LCD 16x2 I2C',uc:{GND:[-210,-30],VCC:[-210,-10],SDA:[-210,10],SCL:[-210,30]},yan:1,kutu:[190,62],kur:(c,x,p)=>{const s=p.s??=new Ekran();c.R(x('VCC'),x('GND'),1500);const b=c.R(x('VCC'),x('GND'),1e9);for(const a of ['SDA','SCL'])c.R(x(a),x('VCC'),4700);c.IC(({v,it,dt})=>{if(it||!dt)return;if(v(x('VCC'))-v(x('GND'))<4){if(s.guc)s.sifir();s.k=s.isik=0;return}s.guc=true;s.k=1;for(const {u,m} of c.uno||[]){if(m.get(x('SDA'))!==18||m.get(x('SCL'))!==19){if(u.olay.some(q=>q[0]==='i'))s.kab=1;continue}for(const [i,ad,rs,q] of u.olay)if(i==='i'){if(ad!==0x27){s.adr=ad;continue}if(rs===2){s.bl=q;s.sur++}else s.yaz(rs,q)}}s.isik=s.bl;b.g=s.bl?1/330:1e-9})}};
+// ---------- ek parcalar. ay: kaydirmali ortam ayarlari ----------
+const ayar=(p,i=0)=>{const q=PARCA[p.t].ay[i],k=(i?p.k2:p.k)??q.d;return q.log?q.a*(q.b/q.a)**k:q.a+(q.b-q.a)*k};
+const UC3=(a,b,c)=>({[a]:[-60,0],[b]:[0,40],[c]:[60,0]}),reg=(ad,u,d)=>({ad,uc:UC3('IN','GND','OUT'),kutu:[40,20],kur:(c,x)=>{c.R(x('IN'),x('GND'),2700);regulator(c,x('IN'),x('OUT'),x('GND'),u,d,.02)}});
+const bjt=(ad,bf,is)=>({ad,sem:'NPN',uc:PARCA.NPN.uc,kur:(c,x)=>{const q=c.Q(x('C'),x('B'),x('E'),bf);q.is=is}});
+Object.assign(PARCA,{
+L:{ad:'电感',uc:iki,val:10e-3,br:'H',kur:(c,x,p)=>{const s=p.s??={i:0},o=p.id+'#';c.R(x(1),o,.5);c.L(o,x(2),Math.max(1e-7,p.val),s);c.R(o,x(2),1e5)}},
+ZEN:{ad:'稳压二极管',uc:iki,val:5.1,br:'V',kur:(c,x,p)=>{const o=p.id+'#';c.D(x(1),x(2),1e-12,1.2);c.D(x(2),o,1e-12,1);c.V(o,x(1),p.val-.98,7)}},
+SCH:{ad:'Schottky 1N5819',uc:iki,ety:'1N5819',kur:(c,x)=>c.D(x(1),x(2),1.5e-6,1.05)},
+LDR:{ad:'光敏电阻',uc:iki,ay:[{ad:'光照',a:1,b:1000,log:1,br:'lux',d:.5}],kur:(c,x,p)=>c.R(x(1),x(2),1e4*(ayar(p)/10)**-.7)},
+NTC:{ad:'NTC 10k',uc:iki,ay:[{ad:'温度',a:-20,b:100,br:'°C',d:.375}],kur:(c,x,p)=>c.R(x(1),x(2),1e4*Math.exp(3950*(1/(ayar(p)+273.15)-1/298.15)))},
+BUZ:{ad:'有源蜂鸣器',uc:iki,kur:(c,x)=>c.R(x(1),x(2),167)},
+PBUZ:{ad:'无源蜂鸣器',uc:iki,kur:(c,x)=>c.R(x(1),x(2),1000)},
+RGB:{ad:'RGB LED（共阴）',uc:{R:[-40,-20],G:[-40,0],B:[-40,20],K:[40,0]},yan:1,kutu:[24,30],kur:(c,x,p)=>{p.e7={};for(const [h,i] of [['R',1e-18],['G',1e-22],['B',1e-22]])p.e7[h]=c.D(x(h),x('K'),i,h==='R'?2:2.4)}},
+// TT tipi redüktörlü motor: 5 ohm, bosta 6 V'ta ~150 mA, cikis mili 1:48
+MOT:{ad:'DC motor',uc:iki,kur:(c,x,p)=>{const s=p.s??={i:0,w:0,a:0},o=p.id+'#',k=.005;c.L(x(1),o,.002,s);c.R(x(1),o,1e3);const e=c.V(o,x(2),k*s.w,5);c.IC(({it,dt})=>{if(it||!dt)return;const T=k*s.i,f=6e-4+1.4e-7*Math.abs(s.w);if(Math.abs(s.w)<2&&Math.abs(T)<=f)s.w=0;else{const y=s.w||Math.sign(T),w=s.w+dt/5e-7*(T-Math.sign(y)*f);s.w=s.w&&w*s.w<0&&Math.abs(T)<=f?0:w}s.a=(s.a+s.w/48*dt*57.3)%360;e.v=k*s.w})}},
+'2N2222':bjt('2N2222 (NPN)',200,1e-14),BD139:bjt('BD139 (NPN)',100,1e-13),
+'2N7000':{ad:'2N7000 (N MOSFET)',sem:'NMOS',uc:PARCA.NMOS.uc,kur:(c,x,p)=>{c.R(x('D'),p.id+'#',1);c.M(p.id+'#',x('G'),x('S'),.3,2.1);c.D(x('S'),x('D'),1e-12,1.6);c.C(x('G'),x('S'),5e-11)}},
+'7812':reg('7812',12,2),AMS1117:reg('AMS1117-3.3',3.3,1.1),
+LM35:{ad:'LM35 温度',uc:UC3('VS','GND','OUT'),kutu:[40,20],guc:['VS','GND',3.9],ay:[{ad:'温度',a:0,b:120,br:'°C',d:.2}],kur:(c,x,p)=>{c.R(x('VS'),x('GND'),8e4);const e=c.V(x('OUT'),x('GND'),0,1);c.IC(({v,it})=>{if(!it)e.v=v(x('VS'))-v(x('GND'))>3.9?ayar(p)*.01:0})}},
+LM393:{...dip(8,'LM393'),alt:'2 x 比较器',pin:{1:'OUT1',2:'IN1−',3:'IN1+',4:'GND',5:'IN2+',6:'IN2−',7:'OUT2',8:'VCC'},kur:(c,x)=>{c.R(x(8),x(4),1e4);const s={};c.IC(({g,v,n,degis})=>{const V=v(x(8))-v(x(4));for(const [o,m,p] of [[1,2,3],[7,6,5]]){const d=v(x(p))-v(x(m)),y=V>1.8&&d<(s[o]?1e-3:-1e-3);if(y!==!!s[o]&&degis())s[o]=y;g(n(x(o)),n(x(4)),s[o]&&V>1.8?1/40:1e-9)}})}},
+PC817:{...dip(4,'PC817'),alt:'光耦',pin:{1:'A',2:'K',3:'E',4:'C'},kur:(c,x,p)=>{const o=p.id+'#',e=c.D(x(1),x(2),1e-14,1.75);c.Q(x(4),o,x(3),100);c.R(o,x(3),1e7);c.IC(({i,n})=>i(n(x(4)),n(o),Math.min(.05,Math.max(0,e.is*(Math.exp(Math.min(e.u/(VT*e.nn),60))-1)))/100))}},
+ULN2003:{...dip(16,'ULN2003'),alt:'7 x 驱动',pin:{8:'GND',9:'COM',...Object.fromEntries([1,2,3,4,5,6,7].flatMap(k=>[[k,'IN'+k],[17-k,'O'+k]]))},kur:(c,x)=>{for(let k=1;k<8;k++){c.R(x(k),x(8),13e3);c.D(x(17-k),x(9),1e-10,1.8)}c.IC(({g,i,v,n})=>{const G=v(x(8)),Z=n(x(8));for(let k=1;k<8;k++){const O=n(x(17-k));if(v(x(k))-G>1.9&&v(x(17-k))-G>.65){g(O,Z,.5);i(O,Z,-.35)}else g(O,Z,1e-8)}})}},
+'4511':{...dip(16,'CD4511'),alt:'BCD → 7 seg.',pin:{1:'B',2:'C',3:'LT',4:'BL',5:'LE',6:'D',7:'A',8:'GND',9:'e',10:'d',11:'c',12:'b',13:'a',14:'g',15:'f',16:'VCC'},kur:(c,x,p)=>{const s=p.s??={n:0},o={};c.IC(({v,it})=>{if(it)return;const G=v(x(8)),V=v(x(16))-G,L=q=>V>1.8&&v(x(q))-G>V/2?1:0;if(!L(5))s.n=L(7)|L(1)<<1|L(2)<<2|L(6)<<3});for(const [b,h] of [[13,'a'],[12,'b'],[11,'c'],[10,'d'],[9,'e'],[15,'f'],[14,'g']])o[b]=L=>!L(3)||L(4)&&(RAKAM[s.n]||'').includes(h);lojik(c,x,16,8,o)}},
+'74HC595':{...dip(16,'74HC595'),alt:'移位寄存器',pin:{1:'QB',2:'QC',3:'QD',4:'QE',5:'QF',6:'QG',7:'QH',8:'GND',9:'QH’',10:'CLR',11:'SRCK',12:'RCK',13:'OE',14:'SER',15:'QA',16:'VCC'},kur:(c,x,p)=>{const s=p.s??={L:{},k:0,q:0};c.R(x(16),x(8),1e6);c.IC(({g,v,n,it,dt})=>{const G=v(x(8)),V=v(x(16))-G,A=V>1.8;if(!it&&dt&&A){hatlar(c,x,p,s,['10','11','12','13','14'],G,V,v,(a,l)=>{if(a==='10'&&!l)s.k=0;if(a==='11'&&l&&s.L[10])s.k=(s.k<<1|s.L[14])&255;if(a==='12'&&l)s.q=s.k})}if(!A)s.k=s.q=0;
+  [15,1,2,3,4,5,6,7].forEach((b,j)=>g(n(x(b)),n(x(s.q>>j&1?16:8)),A&&!s.L[13]?1/50:1e-8));g(n(x(9)),n(x(s.k>>7&1?16:8)),A?1/50:1e-8)})}},
+'7SEGA':{...dip(10,'5161BS'),pin:PARCA['7SEG'].pin,kur:(c,x,p)=>{c.R(x(3),x(8),.02);p.e7={};for(const b of [1,2,4,5,6,7,9,10])p.e7[PARCA['7SEG'].pin[b]]=c.D(x(3),x(b),1e-18,2)}},
+'74HC02':{...dip(14,'74HC02'),alt:'4 x NOR',kur:(c,x)=>lojik(c,x,14,7,Object.fromEntries([[1,2,3],[4,5,6],[10,8,9],[13,11,12]].map(([q,a,b])=>[q,L=>!(L(a)||L(b))])))},
+'74HC14':{...dip(14,'74HC14'),alt:'6 x Schmitt NOT',kur:(c,x)=>lojik(c,x,14,7,Object.fromEntries([[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]].map(([a,q])=>[q,L=>!L(a)])),0,.35,.55)},
+'74HC74':{...dip(14,'74HC74'),alt:'2 x D FF',pin:{1:'CLR1',2:'D1',3:'CK1',4:'PR1',5:'Q1',6:'Q1̅',7:'GND',8:'Q2̅',9:'Q2',10:'PR2',11:'CK2',12:'D2',13:'CLR2',14:'VCC'},kur:(c,x,p)=>{const s=p.s??={q:[0,0],k:[1,1],d:[0,0]};c.IC(({v,it})=>{if(it)return;const G=v(x(7)),V=v(x(14))-G,L=q=>V>1.8&&v(x(q))-G>V/2?1:0;[[1,2,3,4],[13,12,11,10]].forEach(([r,d,k,t],j)=>{const y=L(k);if(y&&!s.k[j])s.q[j]=s.d[j];s.k[j]=y;s.d[j]=L(d);if(!L(r))s.q[j]=0;else if(!L(t))s.q[j]=1})});lojik(c,x,14,7,{5:()=>s.q[0],6:()=>!s.q[0],9:()=>s.q[1],8:()=>!s.q[1]})}},
+// HC-SR04: tetik bittikten 450 us sonra cm basina 58.3 us yanki
+SR04:{ad:'HC-SR04 测距',uc:{VCC:[-100,-30],TRIG:[-100,-10],ECHO:[-100,10],GND:[-100,30]},yan:1,kutu:[80,44],guc:['VCC','GND',4.4],ay:[{ad:'距离',a:2,b:400,log:1,br:'cm',d:.5}],kur:(c,x,p)=>{const s=p.s??={L:{},a:-1,b:-1,y:0};c.R(x('VCC'),x('GND'),350);const e=c.V(x('ECHO'),x('GND'),0,1e3);c.IC(({v,it,dt})=>{if(it||!dt)return;const G=v(x('GND')),V=v(x('VCC'))-G;e.v=0;if(V<4.4)return;hatlar(c,x,p,s,['TRIG'],G,V,v,(a,l,t,u)=>{if(l)s.y=t;else if(u&&t-s.y>=8&&t>s.b){const w=ayar(p)*58.3;s.a=t+450;s.b=s.a+w;for(const q of c.uno)if(c.bagli(p,'ECHO')&&q.m.has(x('ECHO')))q.u.eko[q.m.get(x('ECHO'))]={a:s.a,b:s.b}}});
+  const u=c.uno?.[0]?.u;if(u&&s.b>u.z-dt*1e6)e.v=5*Math.max(0,Math.min(s.b,u.z)-Math.max(s.a,u.z-dt*1e6))/(dt*1e6)})}},
+DHT:{ad:'DHT11 温湿度',uc:{VCC:[-80,-20],DATA:[-80,0],GND:[-80,20]},yan:1,kutu:[60,36],guc:['VCC','GND',3],ay:[{ad:'温度',a:0,b:50,br:'°C',d:.48},{ad:'湿度',a:20,b:90,br:'%',d:.4}],kur:(c,x,p)=>{c.R(x('VCC'),x('GND'),5e3);c.R(x('DATA'),x('VCC'),1e4);c.IC(({v,it,dt})=>{if(it||!dt||!c.bagli(p,'DATA'))return;const V=v(x('VCC'))-v(x('GND'));for(const {u,m} of c.uno||[])if(m.has(x('DATA')))u.isi[m.get(x('DATA'))]=V>3?{tip:11,t:Math.round(ayar(p)),h:Math.round(ayar(p,1))}:null})}},
+PIR:{ad:'PIR 人体感应',uc:{VCC:[-80,-20],OUT:[-80,0],GND:[-80,20]},yan:1,kutu:[60,40],guc:['VCC','GND',4.4],kur:(c,x,p)=>{const s=p.s??={t:0};c.R(x('VCC'),x('GND'),8e4);const e=c.V(x('OUT'),x('GND'),0,1e3);c.IC(({v,it,dt})=>{if(it||!dt)return;s.t=p.bas?3:Math.max(0,s.t-dt);e.v=s.t>0&&v(x('VCC'))-v(x('GND'))>4.4?3.3:0})}},
+KEYP:{ad:'Keypad 4x4',uc:Object.fromEntries(['R1','R2','R3','R4','C1','C2','C3','C4'].map((a,k)=>[a,[-70+k*20,120]])),yan:'y',kutu:[90,100],kur:(c,x,p)=>{p.tus=[];for(let r=0;r<4;r++)for(let k=0;k<4;k++)p.tus.push(c.R(x('R'+(r+1)),x('C'+(k+1)),p.bas===r*4+k+1?1:1e9))}},
+// L298N modulu: ust kol ~0.9 V + 0.4 ohm, alt kol 0.85 ohm, geri donus diyotlari, EN bosta ise jumper takili sayilir
+L298:{ad:'L298N 电机驱动',uc:{'12V':[-100,-80],GND:[-100,-60],'5V':[-100,-40],ENA:[-100,-20],IN1:[-100,0],IN2:[-100,20],IN3:[-100,40],IN4:[-100,60],ENB:[-100,80],OUT1:[100,-60],OUT2:[100,-40],OUT3:[100,40],OUT4:[100,60]},yan:1,kutu:[80,94],kur:(c,x,p)=>{const b=a=>c.bagli(p,a),K=[1,2,3,4].filter(k=>b('OUT'+k));c.R(x('12V'),x('GND'),600);for(const a of ['ENA','ENB','IN1','IN2','IN3','IN4'])if(b(a))c.R(x(a),x('GND'),1e4);for(const k of K){c.D(x('OUT'+k),x('12V'),1e-9,1.6);c.D(x('GND'),x('OUT'+k),1e-9,1.6)}const e5=b('5V')?c.V(x('5V'),x('GND'),0,.5):null,s={};
+  c.IC(({g,i,v,n,it,dt})=>{const G=v(x('GND')),V=v(x('12V'))-G;if(!it){const L=a=>v(x(a))-G>2.3;for(const k of K){s['e'+k]=V>4.5&&(k<3?!b('ENA')||L('ENA'):!b('ENB')||L('ENB'));s[k]=b('IN'+k)&&L('IN'+k)}if(e5){e5.g=V>6.5?2:1e-6;e5.v=5}}for(const k of K){const O=n(x('OUT'+k));if(!s['e'+k])continue;if(s[k]){const T=n(x('12V'));g(O,T,2.5);i(O,T,.9*2.5)}else g(O,n(x('GND')),1/.85)}})}},
+});
+const RAKAM=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+const donustur=([x,y],r)=>[[x,y],[-y,x],[-x,-y],[y,-x]][r&3];
+// cizimi dugumlere indirger: kablolar tek dugumde birlesir
+function derle(D){for(const p of D.p)if(p.t==='UNO')D={...D,w:[...D.w,[p.id+'.GND',p.id+'.GND2'],[p.id+'.GND',p.id+'.GND3']]};const kul=new Set(D.w.flat());for(const k of D.o||[])kul.add(k);const ana=new Map(),bul=a=>{if(!ana.has(a))ana.set(a,a);while(ana.get(a)!==a)a=ana.get(a);return a};
+  for(const [a,b] of D.w)ana.set(bul(a),bul(b));let g=null;for(const p of D.p)if(p.t==='GND'){if(g===null)g=bul(p.id+'.1');else ana.set(bul(p.id+'.1'),bul(g))}
+  const c=new Devre();c.bagli=(p,n)=>kul.has(p.id+'.'+n);if(g===null){const u=D.p.find(p=>p.t==='UNO');if(u)g=bul(u.id+'.GND')}if(g===null){const b=D.p.find(p=>p.t==='BAT')||D.p.find(p=>p.t==='SIG');if(b)g=bul(b.id+'.2')}c.gnd=g===null?null:bul(g);c.net=bul;
+  for(const p of D.p)if(PARCA[p.t])PARCA[p.t].kur((c.tur=p.t,c),n=>bul(p.id+'.'+n),p);for(const k of kul)c.n(bul(k));for(const p of D.p)if(PARCA[p.t]&&!PARCA[p.t].yan)for(const n in PARCA[p.t].uc)c.n(bul(p.id+'.'+n));return c}
+if(typeof module!=='undefined'){const m=require('./ino.js');globalThis.inoDerle=m.inoDerle;globalThis.Uno=m.Uno}
+if(typeof module!=='undefined')module.exports={PARCA,derle,Devre};
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const GRUP={基础:['BAT','GND','R','LED','C','SW','BTN','POT','D','SIG','RLY','L','ZEN','SCH','RGB','LDR','NTC','BUZ','PBUZ','MOT'],'晶体管':['NPN','PNP','2N2222','BD139','NMOS','PMOS','2N7000'],芯片:['555','LM358','LM393','4017','4026','4511','7SEG','7SEGA','74HC595','PC817','ULN2003','7805','7812','LM317','AMS1117'],逻辑:['74HC00','74HC02','74HC04','74HC08','74HC14','74HC32','74HC86','74HC74'],Arduino:['UNO','LCDI','LCD','SRV','SR04','DHT','KEYP','L298','PIR','LM35']};let grup='基础';
+const KISA={BAT:'电源',GND:'接地',R:'电阻',LED:'LED',C:'电容',SW:'开关',POT:'Pot',NPN:'BC547',PNP:'BC557',D:'1N4007','555':'NE555','4017':'CD4017','4026':'CD4026','7SEG':'数码管',SIG:'信号',RLY:'继电器',UNO:'Uno',L:'电感',ZEN:'Zener',SCH:'1N5819',RGB:'RGB LED',LDR:'LDR',NTC:'NTC 10k',BUZ:'Buzzer',PBUZ:'无源蜂鸣器',MOT:'DC motor','4511':'CD4511','7SEGA':'数码管共阳',SR04:'HC-SR04',DHT:'DHT11',KEYP:'Keypad',L298:'L298N',PIR:'PIR',BTN:'按钮',SRV:'Servo',LCD:'LCD 16x2',LCDI:'LCD I2C',NMOS:'IRLZ44N',PMOS:'IRF9540N'};
+const ON={BAT:'B',GND:'G',R:'R',LED:'D',C:'C',SW:'S',POT:'P',NPN:'Q',PNP:'Q',D:'D',NMOS:'M',PMOS:'M',SIG:'V',RLY:'K','7SEG':'DS',BTN:'S',SRV:'SM',LCD:'LCD',LCDI:'LCD',L:'L',ZEN:'D',SCH:'D',RGB:'D',LDR:'R',NTC:'R',BUZ:'BZ',PBUZ:'BZ',MOT:'M','2N2222':'Q',BD139:'Q','2N7000':'M','7SEGA':'DS',SR04:'SR',DHT:'DHT',KEYP:'KP',PIR:'PIR'},TR={test:t=>/^(NPN|PNP|NMOS|PMOS)$/.test(PARCA[t]?.sem||t)},REG=/^(7805|7812|LM317|AMS1117|LM35)$/;
+const BLINK=`// Blinks the on-board LED
+void setup() {
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(13, HIGH);
+  delay(500);
+  digitalWrite(13, LOW);
+  delay(500);
+}
+`;
+const DIL='zh';let isik=[],isikN=0,D={p:[],w:[],o:[]},c=null,cal=false,sec=null,kablo=null,probMod=false,silMod=false,gec=[],bak={x:-180,y:-200,s:1},iz=[],mesajS='',uyari='';
+/* ---- sayi yazimi: 4k7, 10u, 390, 2.2M ---- */
+const oku=t=>{t=t.trim().replace(',','.').replace(/hz$/i,'').replace(/[Ωω]|ohm|volt|[FVH]$/gi,'').trim();const K={p:1e-12,n:1e-9,u:1e-6,'µ':1e-6,m:1e-3,k:1e3,K:1e3,M:1e6,R:1,r:1};let m=t.match(/^(\d*\.?\d+)\s*([pnuµmkKMRr]?)(\d*)$/);if(!m)return NaN;return parseFloat(m[3]&&!m[1].includes('.')?m[1]+'.'+m[3]:m[1])*(K[m[2]]||1)};
+const yaz=(v,b)=>{const L=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];for(const [k,h] of L)if(Math.abs(v)>=k*.9999)return String(+(v/k).toPrecision(3))+' '+h+b;return '0 '+b};
+/* ---- geometri ---- */
+const uc=(p,n)=>{const [x,y]=donustur(PARCA[p.t].uc[n],p.r);return[p.x+x,p.y+y]},bul=id=>D.p.find(p=>p.id===id),yer=k=>{const [a,n]=k.split('.');return uc(bul(a),n)};
+const sinir=p=>{const P=PARCA[p.t],k=P.n?[60,P.n/4*20+(P.n%4?12:13)]:P.kutu||(p.t==='GND'?[14,22]:p.t==='DOT'?[8,8]:TR.test(p.t)?[26,28]:/^(SIG|BTN|BUZ|PBUZ|MOT)$/.test(p.t)?[24,20]:[26,18]);return p.r&1?[k[1],k[0]]:k};
+PARCA.DOT={ad:'节点',uc:{1:[0,0]},kur:()=>{}};
+const yon=k=>{const [a,n]=k.split('.'),p=bul(a);if(p.t==='DOT')return null;if(PARCA[p.t].yan)return donustur(PARCA[p.t].yan==='y'?[0,1]:[Math.sign(PARCA[p.t].uc[n][0]),0],p.r).map(q=>q+0);const [x,y]=donustur(PARCA[p.t].uc[n],p.r);return Math.abs(x)>=Math.abs(y)?[Math.sign(x),0]:[0,Math.sign(y)||1]};
+// kablo yolu: bacaktan disari cik, sonra en az donusle bagla
+function yol(a,b){const A=yer(a),B=yer(b),ya=yon(a),yb=yon(b),P=[A];const a1=ya?[A[0]+ya[0]*10,A[1]+ya[1]*10]:A,b1=yb?[B[0]+yb[0]*10,B[1]+yb[1]*10]:B;if(A[0]===B[0]||A[1]===B[1]){const ters=ya&&((B[0]-A[0])*ya[0]+(B[1]-A[1])*ya[1]<0);if(!ters)return[A,B]}
+  if(ya)P.push(a1);const yatay=ya?ya[0]!==0:!(yb&&yb[0]!==0);const [x1,y1]=a1,[x2,y2]=b1;
+  if(yatay){const geri=ya&&(x2-x1)*ya[0]<0;if(geri){const ym=Math.round((y1+y2)/40)*20;P.push([x1,ym],[x2,ym])}else if(yb&&yb[0]!==0){const xm=Math.round((x1+x2)/20)*10;P.push([xm,y1],[xm,y2])}else P.push([x2,y1])}
+  else{const geri=ya&&(y2-y1)*ya[1]<0;if(geri){const xm=Math.round((x1+x2)/40)*20;P.push([xm,y1],[xm,y2])}else if(yb&&yb[1]!==0){const ym=Math.round((y1+y2)/20)*10;P.push([x1,ym],[x2,ym])}else P.push([x1,y2])}
+  if(yb)P.push(b1);P.push(B);return P.filter((q,i)=>!i||q[0]!==P[i-1][0]||q[1]!==P[i-1][1])}
+// Yol bulucu: parcalarin icinden gecmez, baska hattin ustune binmez, az doner. Ayni hat birlesebilir.
+let ROTA=[],NOKTA=[],rotaKey='';
+function rota(){const key=JSON.stringify([D.p.map(p=>[p.id,p.x,p.y,p.r]),D.w]);if(key===rotaKey)return;rotaKey=key;const ana=new Map(),bl=a=>{if(!ana.has(a))ana.set(a,a);while(ana.get(a)!==a)a=ana.get(a);return a};for(const [a,b] of D.w)ana.set(bl(a),bl(b));
+  if(!D.w.length){ROTA=[];NOKTA=[];return}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of D.p){const [a,b]=sinir(p).map(q=>Math.ceil(q/10)*10+90);x0=Math.min(x0,p.x-a);y0=Math.min(y0,p.y-b);x1=Math.max(x1,p.x+a);y1=Math.max(y1,p.y+b)}const G=10,W=Math.round((x1-x0)/G)+1,H=Math.round((y1-y0)/G)+1,I=(x,y)=>Math.round((y-y0)/G)*W+Math.round((x-x0)/G),dolu=new Uint8Array(W*H),hh=new Map(),hv=new Map(),pin=new Map();
+  for(const p of D.p){if(p.t==='DOT')continue;const [a,b]=sinir(p),oy=p.t==='GND'?10:0;for(let y=Math.ceil((p.y+oy-b-3)/G)*G;y<=p.y+oy+b+3;y+=G)for(let x=Math.ceil((p.x-a-3)/G)*G;x<=p.x+a+3;x+=G)dolu[I(x,y)]=1}
+  for(const p of D.p)for(const n in PARCA[p.t].uc){const [x,y]=uc(p,n),k=p.id+'.'+n,i=I(x,y);dolu[i]=0;pin.set(i,bl(k));const q=yon(k);if(q&&PARCA[p.t].n){const j=I(x-q[0]*10,y-q[1]*10);dolu[j]=1}else if(q&&p.t!=='GND'){dolu[I(x-q[0]*10,y-q[1]*10)]=1}}
+  const Y4=[[1,0],[0,1],[-1,0],[0,-1]],sira=D.w.map((w,i)=>{const a=yer(w[0]),b=yer(w[1]);return[Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]),i]}).sort((a,b)=>a[0]-b[0]);ROTA=[];const der=new Map();
+  for(const [,wi] of sira){const [ka,kb]=D.w[wi],net=bl(ka),A=yer(ka),B=yer(kb),ya=yon(ka),s0=I(...A),s1=I(...B),bx=s1%W,by=(s1/W)|0,m=new Float32Array(W*H*4).fill(1e9),ge=new Int32Array(W*H*4).fill(-1),Q=[];
+    const it=(f,st)=>{let i=Q.push([f,st])-1;while(i){const u=(i-1)>>1;if(Q[u][0]<=Q[i][0])break;[Q[u],Q[i]]=[Q[i],Q[u]];i=u}},ce=()=>{const t=Q[0],l=Q.pop();if(Q.length){Q[0]=l;let i=0;for(;;){let c1=2*i+1;if(c1>=Q.length)break;if(c1+1<Q.length&&Q[c1+1][0]<Q[c1][0])c1++;if(Q[i][0]<=Q[c1][0])break;[Q[c1],Q[i]]=[Q[i],Q[c1]];i=c1}}return t};
+    const h=i=>Math.abs(i%W-bx)+Math.abs(((i/W)|0)-by);for(let d=0;d<4;d++){const c0=ya&&(Y4[d][0]!==ya[0]||Y4[d][1]!==ya[1])?25:0;m[s0*4+d]=c0;it(c0+h(s0),s0*4+d)}let son=-1;
+    while(Q.length){const [,st]=ce(),i=st>>2,d=st&3;if(i===s1){son=st;break}const x=i%W,y=(i/W)|0,c0=m[st];for(let e=0;e<4;e++){if(((e+2)&3)===d&&i!==s0)continue;const X=x+Y4[e][0],Y=y+Y4[e][1];if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;let co=1+(e!==d?5:0);if(dolu[j]&&j!==s1)co+=60;const pn=pin.get(j);if(pn!==undefined&&j!==s1)co+=pn===net?1:80;
+      const yt=e%2===0,ayn=(yt?hh:hv),dik=(yt?hv:hh),o1=ayn.get(yt?Math.min(i,j):Math.min(i,j)),o2=dik.get(j);if(o1!==undefined)co+=o1===net?-.6:50;if(o2!==undefined&&o2!==net)co+=3;const a2=ayn.get('n'+j);if(a2!==undefined&&a2!==net)co+=12;const v=c0+co,t=j*4+e;if(v<m[t]-1e-4){m[t]=v;ge[t]=st;it(v+h(j)*.4,t)}}}
+    if(son<0){ROTA[wi]=yol(ka,kb);continue}const N=[];for(let t=son;t>=0;t=ge[t])if(!N.length||N[N.length-1]!==t>>2)N.push(t>>2);N.reverse();
+    for(let k=1;k<N.length;k++){const a=N[k-1],b=N[k],yt=Math.abs(a-b)===1,M=yt?hh:hv;if(!M.has(Math.min(a,b)))M.set(Math.min(a,b),net);M.set('n'+a,net);M.set('n'+b,net);(yt?hh:hv).set(a,M.get(a)??net);for(const [u,v2] of [[a,b],[b,a]]){const K=u;if(!der.has(K))der.set(K,new Map());const t=der.get(K);if(!t.has(net))t.set(net,new Set());t.get(net).add(v2-u)}}
+    ROTA[wi]=N.map(i=>[x0+(i%W)*G,y0+((i/W)|0)*G]).filter((q,k,L)=>!k||k===L.length-1||!((L[k-1][0]===q[0]&&q[0]===L[k+1][0])||(L[k-1][1]===q[1]&&q[1]===L[k+1][1])))}
+  NOKTA=[];for(const [i,t] of der)for(const [n,S1] of t){const e=pin.get(i)===n?1:0;if(S1.size+(e&&!dotMu(x0+(i%W)*G,y0+((i/W)|0)*G)?1:0)>2)NOKTA.push([x0+(i%W)*G,y0+((i/W)|0)*G])}}
+const dotMu=(x,y)=>D.p.some(p=>p.t==='DOT'&&p.x===x&&p.y===y);
+const cizgi=i=>sur?.oynadi&&sur.p&&D.w[i].some(k=>k.split('.')[0]===sur.p.id)?yol(...D.w[i]):ROTA[i]||yol(...D.w[i]);
+/* ---- semboller ---- */
+function sembol(t,p={}){const L=d=>`<path class="s" style="fill:none" d="${d}"/>`,P=PARCA[t];if(P.sem)t=P.sem;
+  if(t==='L')return L('M-40 0h16a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0h16');
+  if(t==='ZEN'||t==='SCH')return L('M-40 0h80')+'<path class="s dol" d="M-10-11v22l19-11z"/>'+L(t==='ZEN'?'M4-15l5 4v22l5 4':'M4-7v-4h5v22h5v-4');
+  if(t==='LDR'||t==='NTC')return L('M-40 0h20M20 0h20')+'<rect class="s" x="-20" y="-8" width="40" height="16"/>'+(t==='LDR'?'<path class="s" style="stroke-width:2;fill:none" d="M-14-28l8 14m0 0l-1-6m1 6l-5-3M0-28l8 14m0 0l-1-6m1 6l-5-3"/>':'<path class="s" style="stroke-width:2;fill:none" d="M-24 14h8L16-16"/>');
+  if(t==='BUZ'||t==='PBUZ')return L('M-40 0h22M18 0h22')+`<circle class="s" r="19"/><circle class="${t==='BUZ'?'dol':'s'} zil" r="5"/><g class="dalga" opacity="0">`+L('M-9-26q9-7 18 0M-14-32q14-10 28 0')+'</g>';
+  if(t==='MOT')return L('M-40 0h20M20 0h20')+'<circle class="s" r="21"/><g class="mil"><path class="dol" d="M-3-15h6l-1.500 15 1.500 15h-6l1.500-15z"/><circle r="4" fill="#f7c70a" stroke="#17223b" stroke-width="2"/></g>';
+  if(t==='RGB')return L('M-40-20h20M-40 0h20M-40 20h20M20 0h20')+'<circle class="rgb" r="44" fill="#fff" opacity="0"/><rect class="s" x="-24" y="-30" width="48" height="60" rx="24"/><circle cx="0" cy="-14" r="6" fill="#ff3b30"/><circle cx="0" cy="2" r="6" fill="#1fae54"/><circle cx="0" cy="18" r="6" fill="#2f6bff"/>';
+  if(t==='KEYP'){let h=Object.values(P.uc).map(([a,b])=>L(`M${a} ${b}v-20`)).join('')+'<rect class="s" x="-90" y="-100" width="180" height="200" rx="8"/>';for(let k=0;k<16;k++)h+=`<rect data-tus="${k}" x="${-80+(k&3)*41}" y="${-91+(k>>2)*41}" width="37" height="37" rx="6" fill="${(k&3)===3||k===12||k===14?'#d81f26':'#1f5eff'}"/>`;return h}
+  if(P.yan&&P.kutu&&!/^(UNO|LCD|LCDI|SRV)$/.test(t)){const [a,b]=P.kutu,x0=t==='SR04'?14:t==='PIR'?20:t==='DHT'?20:0;return Object.values(P.uc).map(([x,y])=>L(`M${x} ${y}h${x<0?20:-20}`)).join('')+`<rect class="s" x="${-a}" y="${-b}" width="${2*a}" height="${2*b}" rx="4"/>`+(t==='SR04'?'<circle class="s" cx="4" cy="4" r="19"/><circle class="s" cx="50" cy="4" r="19"/><circle class="dol" cx="4" cy="4" r="11"/><circle class="dol" cx="50" cy="4" r="11"/>':t==='PIR'?'<circle class="s goz" cx="24" cy="6" r="26"/>'+L('M24-20v52M-2 6h52'):t==='DHT'?'<rect x="-2" y="-20" width="54" height="50" rx="4" fill="#1f5eff"/><path d="M6-10h38M6 0h38M6 10h38M6 20h38" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>':'<rect class="dol" x="-16" y="-34" width="34" height="68" rx="3"/>')}
+  if(t==='R')return L('M-40 0h20M20 0h20')+'<rect class="s" x="-20" y="-8" width="40" height="16"/>';
+  if(t==='POT')return L('M-40 0h20M20 0h20M0-40v30')+'<rect class="s" x="-20" y="-8" width="40" height="16"/><path class="dol" d="M0-9l-5-9h10z"/>';
+  if(t==='C')return L('M-40 0h35M5 0h35')+'<path class="s" style="stroke-width:4" d="M-5-14v28M5-14v28"/>';
+  if(t==='D'||t==='LED')return (t==='LED'?`<circle class="isi" r="34" fill="url(#kz)" opacity="0"/>`:'')+L('M-40 0h80')+'<path class="s dol" d="M-10-11v22l19-11z"/><path class="s" style="stroke-width:3.5" d="M9-11v22"/>'+(t==='LED'?'<path class="s" style="stroke-width:2;fill:none" d="M-1-14l7-9m0 0l-5 1m5-1l-1 5M9-12l7-9m0 0l-5 1m5-1l-1 5"/>':'');
+  if(t==='BAT')return L('M-40 0h35M5 0h35')+L('M-5-17v34')+'<path class="s" style="stroke-width:6" d="M5-9v18"/>';
+  if(t==='GND')return L('M0 0v10M-13 10h26M-8 15h16M-3 20h6');
+  if(t==='DOT')return '<circle class="dol" r="4.5"/>';
+  if(t==='SW')return L('M-40 0h24M16 0h24')+`<circle class="dol" cx="-16" r="3.4"/><circle class="dol" cx="16" r="3.4"/>`+L(p.on?'M-16 0L16-1':'M-16 0L13-16');
+  if(t==='NPN'||t==='PNP')return '<circle class="s" cx="7" r="25"/>'+L('M-40 0h38M-2-7L20-20V-40M-2 7L20 20V40')+'<path class="s" style="stroke-width:5" d="M-2-15v30"/>'+(t==='NPN'?'<path class="dol" d="M17 18l-11-1 6-8z"/>':'<path class="dol" d="M1-9l10-1-5-8z"/>');
+  if(t==='SIG'){const d=p.a?.d||'sin';return L('M-40 0h22M18 0h22')+'<circle class="s" r="18"/>'+`<g transform="rotate(${-90*(p.r||0)})">`+L(d==='kare'?'M-10 6v-12h10v12h10v-12':d==='ucgen'?'M-11 0l5.500-7 11 14 5.500-7':'M-11 0c3-11 8-11 11 0s8 11 11 0')+'</g>'}
+  if(t==='NMOS'||t==='PMOS')return '<circle class="s" cx="7" r="25"/>'+L('M-40 0h32M-8-13v26M20-40v28h-21M20 40v-28h-21M-1 0h21v12')+'<path class="s" style="stroke-width:4" d="M-2-17v10M-2-5v10M-2 7v10"/>'+(t==='NMOS'?'<path class="dol" d="M0 0l10-5v10z"/>':'<path class="dol" d="M16 0l-10-5v10z"/>');
+  if(t==='RLY')return L('M-40-60v44M-40 60v-44M20 60v-42M0-60v42h6M40-60v42h-6')+'<rect class="s" x="-54" y="-16" width="28" height="32"/>'+L('M-54 10L-26-10')+'<path class="s" style="stroke-width:2;stroke-dasharray:4 4" d="M-24 0h36"/><circle class="dol" cx="20" cy="18" r="3.4"/><path class="s kol" style="stroke-width:3.5" d="M20 18L4-18"/>';
+  if(/^7SEG/.test(t)){const [,yb]=sinir({t,r:0}),S7={a:'M-13-34h26',b:'M15-32v28',c:'M15 2v28',d:'M-13 32h26',e:'M-15 2v28',f:'M-15-32v28',g:'M-13-1h26'};return Object.values(P.uc).map(([x,y])=>L(`M${x} ${y}h${x<0?20:-20}`)).join('')+`<rect class="s" x="-60" y="${-yb}" width="120" height="${2*yb}"/><rect x="-27" y="-46" width="54" height="92" rx="5" fill="#1c1d21"/>`+Object.entries(S7).map(([h,d])=>`<path data-s="${h}" d="${d}" stroke="#4a3436" stroke-width="6" stroke-linecap="round" fill="none"/>`).join('')+'<circle data-s="dp" cx="22" cy="39" r="3" fill="#4a3436" stroke="#4a3436"/>'}
+  if(t==='BTN')return L('M-40 0h24M16 0h24')+'<path class="s kol" d="M-20-9h40M0-9v-9M-9-18h18"/><circle class="s" cx="-16" r="3.6"/><circle class="s" cx="16" r="3.6"/>';
+  if(t==='SRV')return L('M-60-20h20M-60 0h20M-60 20h20')+'<rect class="s" x="-40" y="-30" width="80" height="60" rx="5"/><circle class="s" cx="12" r="15"/><g class="kolu" transform="translate(12 0) rotate(-90)"><path d="M-7-6L34-3.500a3.500 3.500 0 0 1 0 7L-7 6a7 7 0 0 1 0-12z" fill="#f7c70a" stroke="#17223b" stroke-width="2"/><circle class="dol" r="2.600"/></g>';
+  if(t==='LCD'||t==='LCDI'){const y=t==='LCD'?-9:0;return Object.values(P.uc).map(([a,b])=>t==='LCD'?L(`M${a} ${b}v-20`):L(`M${a} ${b}h20`)).join('')+`<rect class="s" x="${t==='LCD'?-170:-190}" y="${t==='LCD'?-70:-62}" width="${t==='LCD'?340:380}" height="${t==='LCD'?140:124}" rx="5"/><rect x="-152" y="${y-41}" width="304" height="82" rx="4" fill="#1c1d21"/><rect class="cam" x="-146" y="${y-35}" width="292" height="70" fill="#8d9868"/><g class="ekr" transform="translate(-136 ${y-30})"></g>`}
+  if(t==='UNO')return Object.values(P.uc).map(([x,y])=>L(`M${x} ${y}h${x<0?20:-20}`)).join('')+'<rect class="s" x="-100" y="-156" width="200" height="312" rx="8"/><rect class="s" x="-84" y="-172" width="46" height="34"/><rect class="dol" x="-22" y="0" width="38" height="120" rx="3"/><circle class="isi" cx="30" cy="-98" r="20" fill="url(#kz)" opacity="0"/><rect x="24" y="-102" width="12" height="8" fill="#e8a33a"/>';
+  if(REG.test(t))return L('M-60 0h20M40 0h20M0 20v20')+'<rect class="s" x="-40" y="-20" width="80" height="40"/>';
+  const [,yb]=sinir({t,r:0});return Object.values(P.uc).map(([x,y])=>L(`M${x} ${y}h${x<0?20:-20}`)).join('')+`<rect class="s" x="-60" y="${-yb-(P.n%4?0:0)}" width="120" height="${2*yb}"/><path class="s" style="stroke-width:2" d="M-8 ${-yb}a8 8 0 0 0 16 0"/>`}
+function yazilar(p){const P=PARCA[p.t],[bx,by]=sinir(p),T=(x,y,t,k='',a='middle')=>`<text class="${k}" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;let h='';if(p.t==='DOT'||p.t==='GND')return'';
+  if(P.n){const [,yb]=sinir({t:p.t,r:0});for(const n in P.uc){const [x,y]=P.uc[n],[qx,qy]=donustur([x<0?-55:55,y],p.r),ad=P.pin?.[n]||(P.n===14&&(n==7?'GND':n==14?'VCC':''))||'';h+=T(qx,qy+3.5,p.r&1?n:x<0?n+' '+ad:ad+' '+n,'pin',p.r&1?'middle':(x<0)===(p.r===0)?'start':'end')}if(/^7SEG/.test(p.t))return h+T(0,-by-6,p.id+' '+P.ad,'pin');h+=P.pin?T(0,-by-6,p.id+'  '+P.ad):T(0,-2,P.ad)+(P.alt?T(0,11,P.alt,'pin'):'')+T(0,-by-6,p.id,'pin');return h}
+  const ayY=(y)=>P.ay?`<text class="ayd" x="0" y="${y}" text-anchor="middle">${ayYaz(p)}</text>`:'';
+  if(p.t==='KEYP'){for(const n in P.uc){const [a,b]=donustur([P.uc[n][0],90],p.r);h+=T(a,b+4,n,'pin kk')}for(let k=0;k<16;k++){const [a,b]=donustur([-61.5+(k&3)*41,-72.5+(k>>2)*41],p.r);h+=`<text x="${a}" y="${b+6}" text-anchor="middle" class="tusy">${'123A456B789C*0#D'[k]}</text>`}return h+T(0,-by-6,p.id+' '+P.ad,'pin')}
+  if(p.t==='RGB'){for(const n in P.uc){const [x,y]=P.uc[n],[a,b]=donustur([x+(x<0?2:-2),y-5],p.r);h+=T(a,b,n,'pin')}return h+T(0,-by-6,p.id,'pin')}
+  if(P.yan&&P.kutu&&!/^(UNO|LCD|LCDI|SRV)$/.test(p.t)){const [w]=P.kutu;for(const n in P.uc){const [x,y]=P.uc[n],[a,b]=donustur([x<0?-w+4:w-4,y],p.r);h+=T(a,b+3.5,n,'pin',p.r&1?'middle':(x<0)===(p.r===0)?'start':'end')}return h+T(0,-by-6,p.id+' '+P.ad,'pin')+ayY(by+15)}
+  if(p.t==='LCD'){for(const n in P.uc){const [x]=P.uc[n],[a,b]=donustur([x,62],p.r);h+=T(a,b,n,'pin kk')}return h+(p.r&1?'':T(-168,-by-6,p.id+' '+P.ad,'pin','start'))}
+  if(p.t==='LCDI'){return h+(p.r&1?'':T(-168,-by-6,p.id+' '+P.ad,'pin','start'))+Object.keys(P.uc).map(n=>{const [x,y]=P.uc[n],[a,b]=donustur([x+25,y+3],p.r);return T(a,b,n,'pin',p.r&1?'middle':p.r?'end':'start')}).join('')}
+  if(p.t==='SRV'){for(const n in P.uc){const [x,y]=P.uc[n],[a,b]=donustur([x+4,y-5],p.r);h+=T(a,b,n,'pin','middle')}return h+T(0,-by-1,p.id+' SG90','pin')+`<text class="aci" x="0" y="${by+4}" text-anchor="middle"></text>`}
+  if(p.t==='UNO'){for(const n in P.uc){const [x,y]=P.uc[n],[qx,qy]=donustur([x<0?-94:94,y],p.r),ad=n.startsWith('GND')?'GND':/^D(3|5|6|9|10|11)$/.test(n)?'~'+n:n;h+=T(qx,qy+4,ad,'pin',p.r&1?'middle':(x<0)===(p.r===0)?'start':'end')}const y=donustur([0,-62],p.r);return h+T(y[0],y[1],'Arduino')+T(y[0],y[1]+15,'Uno')+T(y[0],y[1]+29,p.id,'pin')}
+  if(REG.test(p.t))return T(0,5,p.t)+T(0,-26,p.id,'pin')+(P.ay?`<text class="ayd" x="0" y="${p.r&1?-38:-37}" text-anchor="middle">${ayYaz(p)}</text>`:'');
+  if(p.t==='RLY'){const e=(n,x,y)=>{const [a,b]=donustur([x,y],p.r);return T(a,b+3,n,'pin')};return T(bx+6,-1,p.id,'','start')+T(bx+6,13,yaz(p.val,'V'),'','start')+e('NC',-10,-46)+e('NO',52,-46)+e('COM',36,46)}
+  const d=P.val?yaz(p.val,P.br):TR.test(p.t)?P.ad.split(' ')[0]:p.t==='D'?'1N4007':P.ety||(P.ay?ayYaz(p):p.t==='MOT'?' ':''),ek=P.ay?'ayd':p.t==='MOT'?'dvr':'';if(p.t==='POT'&&p.r&1){const y=p.r===1?-1:1;return T(y*14,-1,p.id,'',y<0?'end':'start')+T(y*14,13,d,'',y<0?'end':'start')}
+  if(p.r&1&&!TR.test(p.t))return T(22,-1,p.id,'','start')+T(22,13,d,ek,'start')+(p.t==='BAT'||p.t==='SIG'?T(p.r===1?14:14,p.r===1?-20:28,'+','','start'):'');
+  if(TR.test(p.t))return T(37,-1,p.id,'','start')+T(37,13,d,'','start');return T(0,-by-(p.t==='POT'?-34:p.t==='LDR'?30:16),p.id)+T(0,-by-(p.t==='POT'?-48:3)-(p.t==='LDR'?14:0),d,ek)+(p.t==='BAT'||p.t==='SIG'?T(p.r?28:-28,-8,'+'):'')}
+const ayYaz=p=>PARCA[p.t].ay.map((q,i)=>{const v=ayar(p,i);return String(+v.toPrecision(v<100?2:3))+' '+q.br}).join('  ');
+/* ---- cizim ---- */
+const RENK=['#d81f26','#1f5eff','#0c9a55','#b05a00'];
+function carpiYeri(){if(!sec)return[null,null];if(sec[0]==='w'){const P=cizgi(+sec.slice(1));let m=0,o=P[0];for(let k=1;k<P.length;k++){const u=Math.abs(P[k][0]-P[k-1][0])+Math.abs(P[k][1]-P[k-1][1]);if(u>m){m=u;o=[(P[k][0]+P[k-1][0])/2,(P[k][1]+P[k-1][1])/2]}}return o}const p=bul(sec);if(!p)return[null,null];const [a,b]=sinir(p);return[p.x+a+24/bak.s,p.y-b-16/bak.s]}
+function ciz(){if(!(sur?.oynadi&&sur.p))rota();const say={};for(const w of D.w)for(const k of w)say[k]=(say[k]||0)+1;
+  $('svg').innerHTML=`<defs><radialGradient id="kz"><stop offset="0" stop-color="#ff2a1a"/><stop offset=".4" stop-color="#ff4a30" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a3a" stop-opacity="0"/></radialGradient><pattern id="iz" width="20" height="20" patternUnits="userSpaceOnUse" x="-10" y="-10"><circle cx="10" cy="10" r="1" fill="#b9c6d8"/></pattern></defs><g id="dun"><rect x="-4000" y="-4000" width="8000" height="8000" fill="url(#iz)"/>`+
+  D.w.map((w,i)=>`<g data-w="${i}" class="${sec==='w'+i?'sec':''}"><path class="w" d="M${cizgi(i).map(q=>q.join(' ')).join('L')}"/></g>`).join('')+
+  D.p.map(p=>`<g data-p="${p.id}" class="${sec===p.id?'sec':''}" transform="translate(${p.x} ${p.y})"><g transform="rotate(${p.r*90})">${sembol(p.t,p)}</g>${yazilar(p)}</g>`).join('')+
+  D.p.filter(p=>p.t!=='DOT').flatMap(p=>Object.keys(PARCA[p.t].uc).map(n=>{const [x,y]=uc(p,n),k=p.id+'.'+n;return `<circle class="${say[k]?'':'u'} ${kablo===k?'u bas':kablo?'u aday':''}" cx="${x}" cy="${y}" r="${say[k]&&!kablo?0:kablo===k?7:4.5}"/>`})).join('')+
+  NOKTA.map(([x,y])=>`<circle class="dol" cx="${x}" cy="${y}" r="4.3"/>`).join('')+
+  D.o.map((k,i)=>{const [x,y]=yer(k),y1=yon(k),f=y1&&y1[0]<0?-1:1;return `<g transform="translate(${x} ${y})"><path transform="scale(${f} 1)" d="M0 0l10-20h58v-22h-74v22h6z" fill="${RENK[i]}" stroke="#fff" stroke-width="1.5"/><text class="ov" x="${31*f}" y="-26" text-anchor="middle" style="fill:#fff;font-size:15px">V${i+1}</text></g>`}).join('')+(sec&&!sur?.oynadi?(()=>{const [x,y]=carpiYeri(),k=1/bak.s;return `<g id="carpi" transform="translate(${x} ${y}) scale(${k})"><circle r="16" fill="#d81f26" stroke="#fff" stroke-width="2.5"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g>`})():'')+'<path id="gecici"/><circle id="hedef" r="0"/></g>';bakis();alt();$('geri').disabled=!gec.length;$('prob').setAttribute('aria-pressed',probMod);$('silgi').setAttribute('aria-pressed',silMod);
+  if(!cal&&ses)sesSus();$('bos').hidden=D.p.length>0;$('yeni').disabled=!D.p.length;$('sonc').hidden=!onceki();$('cal').textContent=cal?'■ 停止':'▶ 运行';$('cal').className=cal?'dur':'';$('skop').hidden=!(cal&&D.o.length);{const s=cal&&!sec&&!kablo&&D.p.some(p=>p.prog?.seri);$('seri').hidden=!s;$('alt').hidden=s}yazM()}
+const bakis=()=>{const g=$('dun');if(g)g.setAttribute('transform',`translate(${-bak.x*bak.s} ${-bak.y*bak.s}) scale(${bak.s})`)};
+const yazM=()=>{const m=uyari&&cal?`<span class="uy">${uyari}</span>`:mesajS?`<span>${mesajS}</span>`:'';if($('mesaj').innerHTML!==m)$('mesaj').innerHTML=m},soyle=t=>{mesajS=t;yazM()};
+function alt(){if(kablo&&!sur?.k){const n=D.w.filter(w=>w.includes(kablo)).length;$('palet').hidden=$('grup').hidden=true;$('oz').hidden=false;$('oz').innerHTML=`<div class="sat"><b>${adU(kablo)}</b>${n?`<button id="kop" style="background:var(--kir)">删除 ${n} 根导线</button>`:''}<button id="vaz">取消</button></div>`;return}const p=sec&&bul(sec),w=sec&&sec[0]==='w';$('palet').hidden=$('grup').hidden=!!sec;$('oz').hidden=!sec;if(!sec)return;if(w){$('oz').innerHTML='<div class="sat"><b>导线</b><button id="sil">删除</button><button id="tamam">完成</button></div>';return}
+  const P=PARCA[p.t];$('oz').innerHTML=`<div class="sat"><b>${p.id} ${P.ad}</b>${p.t==='SW'?`<button id="ac">${p.on?'断开':'闭合'}</button>`:''}${p.t==='UNO'?'<button id="kodac">代码</button>':''}${p.t==='GND'||p.t==='DOT'?'':'<button id="don">旋转</button>'}<button id="sil">删除</button></div>`+(P.val?`<div class="sat"><input type="text" id="deg" value="${yaz(p.val,'').trim()}" inputmode="text" autocomplete="off" aria-label="数值"><button id="az">−</button><button id="cok">+</button></div>`:'')+(p.t==='SIG'?`<div class="sat alan"><button id="dalga">${{sin:'正弦',kare:'方波',ucgen:'三角'}[p.a.d]}</button><label>峰值 V<input type="text" id="gen" inputmode="decimal" value="${String(p.a.g)}"></label><label>偏置 V<input type="text" id="ofs" inputmode="text" value="${String(p.a.o)}"></label></div>`:'')+(P.ay?P.ay.map((q,i)=>`<label class="sat kayd"><span>${q.ad}</span><input type="range" data-ay="${i}" min="0" max="1" step=".005" value="${(i?p.k2:p.k)??q.d}"><output>${ayYaz(p).split('  ')[i]}</output></label>`).join(''):'')+(P.ayar?`<div class="sat"><input type="range" id="kay" min="0" max="1" step=".01" value="${p.k??.5}" aria-label="电位器位置"></div>`:'')}
+/* ---- durum ---- */
+const sade=()=>JSON.stringify({p:D.p.map(({id,t,x,y,r,val,on,k,k2,a,kod})=>({id,t,x,y,r,val,on,k,k2,a,kod})),w:D.w,o:D.o}),sakla=()=>{try{if(D.p.length)localStorage.setItem('devre-masasi',sade())}catch{}};
+// Sayfa bos acilir; eldeki cizim ezilmeden once 'onceki' olarak ayrilir
+const onceki=()=>{try{const d=JSON.parse(localStorage.getItem('devre-onceki'));return d?.p?.length?d:null}catch{return null}},ayir=()=>{try{const k=localStorage.getItem('devre-masasi');if(k&&JSON.parse(k).p.length)localStorage.setItem('devre-onceki',k);localStorage.removeItem('devre-masasi')}catch{}};
+const anla=()=>{gec.push(sade());if(gec.length>60)gec.shift()},kurC=()=>{for(const p of D.p)if(cal&&p.t==='UNO'&&!p.prog)try{p.prog=inoDerle(p.kod)}catch(e){cal=false;c=null;sec=null;ciz();kodAc(p,e);return}if(cal){const e=c;c=derle(D);if(e)for(const [a,i] of c.ad)if(e.ad.has(a))c.v[i]=e.v[e.ad.get(a)];if(e){c.t=e.t;for(const q of c.e){if(q.k==='C'||q.k==='D')q.u=c.v[q.a]-c.v[q.b]}}isik=[];for(const p of D.p){if(p.t==='LED')isik.push(p.e);if(p.e7)isik.push(...Object.values(p.e7))}for(const q of isik)q.top=0;isikN=0}},degisti=()=>{sakla();kurC();ciz()};
+const yeniAd=t=>{const o=ON[t]||'U';let n=1;while(bul(o+n))n++;return o+n};
+function ekle(t){anla();silMod=false;tam=false;const r=$('tuval').getBoundingClientRect(),q=20;let x=Math.round((bak.x+r.width/2/bak.s)/q)*q,y=Math.round((bak.y+r.height/2/bak.s)/q)*q,n=0;while(D.p.some(p=>Math.abs(p.x-x)<sinir(p)[0]+(PARCA[t].n?90:t==='UNO'?130:/^LCD/.test(t)?210:PARCA[t].kutu?PARCA[t].kutu[0]+20:50)&&Math.abs(p.y-y)<sinir(p)[1]+30)&&n<14){n++;y+=(n%2?1:-1)*n*q*2}
+  const p={id:yeniAd(t),t,x,y,r:t==='BAT'||t==='SIG'?1:0,val:PARCA[t].val,a:PARCA[t].a&&{...PARCA[t].a},kod:t==='UNO'?BLINK:undefined};D.p.push(p);sec=p.id;soyle('拖动以放置。从一个引脚拖到另一个引脚即可连线。');degisti()}
+function sil(){anla();if(sec[0]==='w')D.w.splice(+sec.slice(1),1);else{D.p=D.p.filter(p=>p.id!==sec);D.w=D.w.filter(w=>!w.some(k=>k.split('.')[0]===sec));D.o=D.o.filter(k=>k.split('.')[0]!==sec)}
+  temizDot();sec=null;degisti()}
+/* ---- dokunma ---- */
+const nok=e=>{const r=$('tuval').getBoundingClientRect();return[bak.x+(e.clientX-r.left)/bak.s,bak.y+(e.clientY-r.top)/bak.s]};
+const uzaklik=(k,[x,y])=>{const [a,b]=yer(k);return Math.hypot(a-x,b-y)*bak.s};
+const enYakinUc=([x,y],R=24)=>{let en=null,m=R/bak.s;for(const p of D.p)for(const n in PARCA[p.t].uc){const [a,b]=uc(p,n),d=Math.hypot(a-x,b-y);if(d<m){m=d;en=p.id+'.'+n}}return en};
+const govde=([x,y])=>[...D.p].reverse().find(p=>{const [a,b]=sinir(p);return p.t!=='DOT'&&Math.abs(x-p.x)<=a&&Math.abs(y-p.y-(p.t==='GND'?10:0))<=b});
+const kabloda=([x,y])=>{let en=null,m=26/bak.s;D.w.forEach((w,i)=>{const P=cizgi(i);for(let k=1;k<P.length;k++){const [a,b]=P[k-1],[c1,d]=P[k],X=Math.max(Math.min(a,c1),Math.min(Math.max(a,c1),x)),Y=Math.max(Math.min(b,d),Math.min(Math.max(b,d),y)),u=Math.hypot(X-x,Y-y);if(u<m){m=u;en={i,u:u*bak.s,X:a===c1?a:Math.round(X/10)*10,Y:b===d?b:Math.round(Y/10)*10}}}});return en};
+function dugumKoy(k){const w=D.w[k.i],id=(()=>{let n=1;while(bul('N'+n))n++;return'N'+n})();D.p.push({id,t:'DOT',x:k.X,y:k.Y,r:0});D.w.splice(k.i,1,[w[0],id+'.1'],[id+'.1',w[1]]);return id+'.1'}
+function bagla(k){if(k===kablo){kablo=null;soyle('');ciz();return}if(!D.w.some(w=>w.includes(k)&&w.includes(kablo))){D.w.push([kablo,k])}kablo=null;soyle('');degisti()}
+const adU=k=>{const [a,n]=k.split('.'),p=bul(a);return p.t==='DOT'?'导线':`${a}, ${PARCA[p.t].pin?.[n]?n+' '+PARCA[p.t].pin[n]:'引脚 '+n}`};
+function kopar(k){anla();D.w=D.w.filter(w=>!w.includes(k));kablo=null;soyle('导线已删除。点 ↶ 撤销。');temizDot();degisti()}
+function temizDot(){for(const n of D.p.filter(p=>p.t==='DOT')){const h=n.id+'.1',l=D.w.filter(w=>w.includes(h));if(l.length<3&&!D.o.includes(h)){const k=l.map(w=>w[0]===h?w[1]:w[0]);D.w=D.w.filter(w=>!l.includes(w));if(k.length===2&&k[0]!==k[1])D.w.push(k);D.p=D.p.filter(p=>p!==n)}}}
+function dokun(e){const q=nok(e);if(sec&&!silMod){const [a,b]=carpiYeri();if(a!==null&&Math.hypot(a-q[0],b-q[1])*bak.s<24)return sil()}
+  const g=govde(q),kb=kabloda(q);
+  if(silMod){const u=kb&&(!g||kb.u<9);if(u)sec='w'+kb.i;else if(g)sec=g.id;else return;sil();soyle('已删除。点 ↶ 撤销，完成后再点橡皮擦。');return}
+  let u=enYakinUc(q);if(u&&!kablo&&!probMod&&kb&&kb.u<uzaklik(u,q)-5&&uzaklik(u,q)>11)u=null;const k=!u&&(!g||(kb&&kb.u<9))&&kb;
+  if(probMod){let h=u;if(!h&&k){anla();h=dugumKoy(k)}if(h){const i=D.o.indexOf(h);if(!u){}else anla();if(i>=0)D.o.splice(i,1);else{if(D.o.length>=4)D.o.shift();D.o.push(h)}iz=[];soyle(D.o.length?'探头测量对地电压。完成后点 V。':'');degisti()}return}
+  if(kablo){if(u){if(u!==kablo)anla();bagla(u)}else if(k){anla();bagla(dugumKoy(k))}else{kablo=null;soyle('');ciz()}return}
+  if(u&&!(g&&PARCA[g.t].n===undefined&&sec===g.id)){kablo=u;sec=null;soyle(`${adU(u)} 已选中。点按要连接的引脚或导线。`);ciz();return}
+  if(k&&g){sec='w'+k.i;ciz();return}
+  if(g){if(cal&&g.t==='SW'){g.on=!g.on;degisti();return}sec=sec===g.id?null:g.id;soyle('');ciz();return}
+  if(k){sec=sec==='w'+k.i?null:'w'+k.i;ciz();return}sec=null;soyle('');ciz()}
+const par=new Map();let b0=null,sur=null;
+const tusu=(p,q)=>{const [x,y]=donustur([q[0]-p.x,q[1]-p.y],4-p.r),a=Math.floor((x+82)/41),b=Math.floor((y+93)/41);return a>=0&&a<4&&b>=0&&b<4?b*4+a+1:0};
+const basli=new Map(),bas=(p,v)=>{if(p.t==='KEYP'){for(const [k,R] of (p.tus||[]).entries())R.g=v===k+1?1:1e-9;document.querySelectorAll(`[data-p="${p.id}"] [data-tus]`).forEach((e,k)=>e.setAttribute('opacity',v===k+1?.45:1))}p.bas=v;if(p.t==='BTN'&&p.e)p.e.g=v?20:1e-9;if(p.t==='PIR')document.querySelector(`[data-p="${p.id}"] .goz`)?.setAttribute('style',v?'fill:#f7c70a':'');document.querySelector(`[data-p="${p.id}"] .kol`)?.setAttribute('transform',v?'translate(0 5)':'')},birak=e=>{const b=basli.get(e.pointerId);if(!b)return false;basli.delete(e.pointerId);setTimeout(()=>bas(bul(b.id)||b.p,false),Math.max(0,90-(performance.now()-b.t)));return true};
+const S=$('svg');S.onpointerdown=e=>{if(cal&&!silMod&&!probMod&&!kablo){const p=govde(nok(e));if(p&&(/^(BTN|PIR)$/.test(p.t)||p.t==='KEYP'&&tusu(p,nok(e)))){try{S.setPointerCapture(e.pointerId)}catch{}basli.set(e.pointerId,{id:p.id,p,t:performance.now()});bas(p,p.t==='KEYP'?tusu(p,nok(e)):true);return}}try{S.setPointerCapture(e.pointerId)}catch{}par.set(e.pointerId,[e.clientX,e.clientY]);if(par.size===2){if(sur?.k&&sur.oynadi){kablo=null;sur=null;ciz()}sur=null;const [a,b]=[...par.values()];b0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:bak.s};return}const q=nok(e),g=!probMod&&!kablo&&govde(q),u=enYakinUc(q);sur={x:e.clientX,y:e.clientY,bx:bak.x,by:bak.y,p:g&&(!u||sec===g.id||uzaklik(u,q)>14)?g:null,k:!probMod&&!silMod&&!kablo&&u&&!(g&&(sec===g.id||uzaklik(u,q)>14))?u:null,gx:g?.x,gy:g?.y,oynadi:false}};
+S.onpointermove=e=>{if(!par.has(e.pointerId))return;par.set(e.pointerId,[e.clientX,e.clientY]);if(par.size===2&&b0){const [a,b]=[...par.values()],r=$('tuval').getBoundingClientRect(),mx=(a[0]+b[0])/2-r.left,my=(a[1]+b[1])/2-r.top,wx=bak.x+mx/bak.s,wy=bak.y+my/bak.s,s=Math.min(3,Math.max(.3,b0.s*Math.hypot(a[0]-b[0],a[1]-b[1])/b0.d));tam=false;bak={s,x:wx-mx/s,y:wy-my/s};bakis();return}
+  if(!sur)return;const dx=e.clientX-sur.x,dy=e.clientY-sur.y;if(!sur.oynadi&&Math.hypot(dx,dy)<9)return;if(!sur.oynadi&&sur.p&&!sur.k){anla();sec=sur.p.id}const ilk=!sur.oynadi;sur.oynadi=true;if(sur.k){if(ilk){kablo=sur.k;sec=null;soyle(adU(kablo)+'：正在连线。');ciz()}const q=nok(e),h=enYakinUc(q,30),w=(!h||h===sur.k)&&kabloda(q),A=yer(sur.k),B=h&&h!==sur.k?yer(h):w?[w.X,w.Y]:q;$('gecici').setAttribute('d',`M${A}L${B}`);$('hedef').setAttribute('r',h&&h!==sur.k||w?13/bak.s:0);$('hedef').setAttribute('cx',B[0]);$('hedef').setAttribute('cy',B[1]);return}if(sur.p){const x=Math.round((sur.gx+dx/bak.s)/20)*20,y=Math.round((sur.gy+dy/bak.s)/20)*20;if(x!==sur.p.x||y!==sur.p.y){sur.p.x=x;sur.p.y=y;ciz()}}else{tam=false;bak.x=sur.bx-dx/bak.s;bak.y=sur.by-dy/bak.s;bakis()}};
+const bitti=e=>{if(birak(e))return;par.delete(e.pointerId);if(b0){if(!par.size)b0=null;sur=null;return}if(!sur)return;const s=sur;sur=null;if(s.k&&s.oynadi){const q=nok(e),h=enYakinUc(q,30),w=(!h||h===s.k)&&kabloda(q);if(h&&h!==s.k){anla();bagla(h)}else if(w&&!D.w[w.i].includes(s.k)){anla();bagla(dugumKoy(w))}else{kablo=null;soyle('导线没有接上。请在引脚上松手。');ciz()}return}if(!s.oynadi)dokun(e);else if(s.p){sakla();ciz()}};S.onpointerup=bitti;S.onpointercancel=e=>{if(birak(e))return;par.delete(e.pointerId);sur=b0=null;kablo=null;ciz()};
+S.onwheel=e=>{e.preventDefault();const r=$('tuval').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,wx=bak.x+mx/bak.s,wy=bak.y+my/bak.s,s=Math.min(3,Math.max(.3,bak.s*Math.exp(-e.deltaY*.0012)));bak={s,x:wx-mx/s,y:wy-my/s};bakis()};
+let tam=false;function sigdir(){if(!D.p.length)return;const r=$('tuval').getBoundingClientRect();let a=1e9,b=1e9,c1=-1e9,d=-1e9;for(const p of D.p){const [w,h]=sinir(p);a=Math.min(a,p.x-w-28);c1=Math.max(c1,p.x+w+(p.r&1||TR.test(p.t)||p.t==='RLY'?62:34));b=Math.min(b,p.y-h-34);d=Math.max(d,p.y+h+24)}rota();for(const w of ROTA)for(const [x,y] of w||[]){a=Math.min(a,x-12);c1=Math.max(c1,x+12);b=Math.min(b,y-12);d=Math.max(d,y+12)}b-=D.o.length?18:0;const Hh=r.height-54,s=Math.min(1.6,r.width/(c1-a),Hh/(d-b));bak={s,x:(a+c1)/2-r.width/2/s,y:(b+d)/2-Hh/2/s};tam=true;bakis()}
+/* ---- kumandalar ---- */
+const paletYaz=()=>{$('grup').innerHTML=Object.keys(GRUP).map(g=>`<button data-g="${g}" aria-pressed="${g===grup}">${g}</button>`).join('');$('palet').innerHTML=GRUP[grup].map(t=>{const [x,y]=t==='GND'?[20,24]:PARCA[t].n?[90,PARCA[t].n*5+14]:REG.test(t)?[64,42]:/^(BUZ|PBUZ|MOT|LDR)$/.test(t)?[44,40]:t==='RLY'?[70,64]:t==='UNO'?[130,180]:t==='KEYP'?[110,125]:t==='RGB'?[44,34]:PARCA[t].yan&&/^(SR04|DHT|PIR|L298)$/.test(t)?[104,PARCA[t].kutu[1]+6]:t==='LCD'||t==='LCDI'?[212,95]:t==='SRV'?[66,40]:[44,TR.test(t)||t==='POT'?44:28];return `<button data-t="${t}"><svg viewBox="${-x} ${-y+(t==='GND'?10:0)} ${2*x} ${2*y}">${sembol(t)}</svg>${KISA[t]||t}</button>`}).join('');$('palet').scrollLeft=0};paletYaz();$('grup').onclick=e=>{const b=e.target.closest('button');if(b){grup=b.dataset.g;paletYaz()}};
+for(const k of ['palet','grup'])$(k).addEventListener('wheel',e=>{const p=$(k);if(p.scrollWidth<=p.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();p.scrollLeft+=e.deltaY*(e.deltaMode===1?32:1)},{passive:false});
+$('palet').onclick=e=>{const b=e.target.closest('button');if(b)ekle(b.dataset.t)};
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2],adim=(v,y,t)=>{if(t==='RLY'||t==='ZEN'){const L=t==='ZEN'?[2.7,3.3,4.7,5.1,6.2,9.1,12,15,24]:[3,5,6,9,12,24],i=L.findIndex(q=>q>=v);return L[Math.max(0,Math.min(L.length-1,(i<0?L.length-1:i)+y))]}if(t==='BAT')return Math.max(.5,+(v+y*.5).toFixed(2));let u=Math.floor(Math.log10(v)+1e-9),i=E12.findIndex(q=>q>=v/10**u*.999);if(i<0){i=0;u++}i+=y;if(i<0){i=11;u--}if(i>11){i=0;u++}return +(E12[i]*10**u).toPrecision(3)};
+$('oz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='kop')return kopar(kablo);if(b.id==='vaz'){kablo=null;soyle('');return ciz()}const p=bul(sec);if(b.id==='sil')return sil();if(b.id==='kodac')return kodAc(p);if(b.id==='tamam'){sec=null;return ciz()}anla();if(b.id==='don')p.r=(p.r+1)%4;if(b.id==='ac')p.on=!p.on;if(b.id==='dalga')p.a={...p.a,d:{sin:'kare',kare:'ucgen',ucgen:'sin'}[p.a.d]};if(b.id==='az'||b.id==='cok'){p.val=adim(p.val,b.id==='cok'?1:-1,p.t);if(p.t==='SIG')zamSec()}degisti()};
+$('oz').onchange=e=>{const alan={gen:'g',ofs:'o'}[e.target.id];if(alan){const v=parseFloat(e.target.value.replace(',','.'));if(Number.isFinite(v)&&Math.abs(v)<=400){anla();const p=bul(sec);p.a={...p.a,[alan]:alan==='g'?Math.abs(v):v};degisti()}else soyle('请输入数字，例如 2.5。');return}if(e.target.id==='deg'){const v=oku(e.target.value);if(v>0){anla();bul(sec).val=v;soyle('');zamSec();degisti()}else soyle('请输入 4k7、10u 或 390 这样的数值。')}};$('oz').oninput=e=>{if(e.target.dataset.ay){const p=bul(sec),i=+e.target.dataset.ay;p[i?'k2':'k']=+e.target.value;e.target.parentNode.querySelector('output').textContent=ayYaz(p).split('  ')[i];const t=document.querySelector(`[data-p="${p.id}"] .ayd`);if(t)t.textContent=ayYaz(p);sakla();kurC();return}if(e.target.id==='kay'){bul(sec).k=+e.target.value;sakla();kurC()}};
+/* ---- arduino kodu ---- */
+let kp=null;const kdur=(t,c='')=>{$('kdurum').textContent=t;$('kdurum').className=c};
+function kodAc(p,h){kp=p;$('kmetin').value=p.kod;$('kod').hidden=false;h?kodHata(h):kdur('打开文件、粘贴或在此输入，然后点“上传”。')}
+function kodHata(e){const m=$('kmetin'),L=m.value.split('\n'),n=Math.min(L.length,e.satir||1);kdur(`第 ${n} 行：${e.message}`,'uy');const a=L.slice(0,n-1).join('\n').length+(n>1?1:0);m.focus();m.setSelectionRange(a,a+L[n-1].length);m.scrollTop=Math.max(0,(n-4)*23.2)}
+const kodDene=()=>{try{inoDerle($('kmetin').value);return null}catch(e){return e}};
+function kodKoy(t,ad){$('kmetin').value=t.replace(/\r\n?/g,'\n');const h=kodDene();h?kodHata(h):kdur(`已读取${ad}，没有错误。请点“上传”。`,'iyi')}
+$('kvaz').onclick=()=>{$('kod').hidden=true};
+$('kbit').onclick=()=>{const h=kodDene();if(h)return kodHata(h);anla();const p=bul(kp.id)||kp;p.kod=$('kmetin').value;delete p.prog;delete p.s;$('kod').hidden=true;sec=null;soyle(cal?'':'代码已上传。请点“运行”。');degisti()};
+$('kdos').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>2e5)return kdur('文件太大，不像 Arduino 代码。','uy');const t=await f.text();if(t.includes('\0'))return kdur('这不是文本文件。请选择 .ino 或 .txt。','uy');kodKoy(t,f.name)};
+$('kyap').onclick=async()=>{try{const t=await(window.Kopru?Kopru.yapistir():navigator.clipboard.readText());if(t.trim())kodKoy(t,'剪贴板');else kdur('剪贴板是空的。','uy')}catch{$('kmetin').focus();$('kmetin').select();kdur('无法访问剪贴板。请长按代码区并选择“粘贴”。','uy')}};
+// Baglanti listesi: her Uno bacagi hangi parcalara gidiyor
+function istek(){const c0=derle({...D,p:D.p.map(p=>({...p,s:undefined,akim:undefined,prog:undefined,kod:p.t==='UNO'?BLINK:undefined}))}),h=new Map();for(const p of D.p){if(p.t==='DOT')continue;for(const n in PARCA[p.t].uc){const k=c0.net(p.id+'.'+n);if(!h.has(k))h.set(k,[]);h.get(k).push(p.id+'.'+n)}}
+  const pl=D.p.filter(p=>p.t!=='DOT'&&p.t!=='GND').map(p=>`${p.id}: ${PARCA[p.t].ad}${p.val?' '+yaz(p.val,PARCA[p.t].br):''}`).join('\n'),bg=[...h.values()].filter(L=>L.length>1).map(L=>L.join(' - ')).join('\n');
+  return `请为这个电路编写 Arduino Uno 代码，以 .ino 文件形式给出。\n\n要实现的功能：（在此填写）\n\n元件：\n${pl}\n\n连接（同一行的引脚在同一节点）：\n${bg||'暂无'}\n\n规则：代码在模拟器中运行。只能使用 Servo.h、LiquidCrystal.h、LiquidCrystal_I2C.h（地址 0x27）、DHT.h 和 Keypad.h。不要使用 struct、class、指针或 PORTB 之类的寄存器。 pinMode, digitalWrite, digitalRead, analogRead, analogWrite, delay, millis, tone, pulseIn, attachInterrupt, shiftOut, map, constrain, random 和 Serial 可以使用。`}
+$('kist').onclick=async()=>{const t=istek();try{await(window.Kopru?Kopru.kopyala(t):navigator.clipboard.writeText(t));kdur('已复制包含电路的请求。粘贴到任意 AI 聊天中，并说明你的需求。','iyi')}catch{const eski=$('kmetin').value;$('kmetin').value=t;$('kmetin').focus();$('kmetin').select();kdur('请把选中的文字复制到 AI 聊天中。点“取消”可恢复你的代码。','uy')}};
+$('sform').onsubmit=e=>{e.preventDefault();const p=D.p.find(p=>p.t==='UNO'&&p.s);if(p){p.s.gelen+=$('sgir').value+'\n';$('sgir').value=''}};
+const zamSec=()=>{const p=D.p.find(p=>p.t==='SIG');if(p){const i=[...$('zam').options].findIndex(o=>o.value*p.val>=2.5);$('zam').selectedIndex=i<0?6:i}};
+$('geri').onclick=()=>{if(gec.length){D=JSON.parse(gec.pop());sec=kablo=null;iz=[];degisti()}};$('sigdir').onclick=sigdir;
+$('silgi').onclick=()=>{silMod=!silMod;probMod=false;kablo=sec=null;soyle(silMod?'点按导线或元件即可删除。':'');ciz()};
+$('prob').onclick=()=>{probMod=!probMod;silMod=false;kablo=sec=null;soyle(probMod?'点按要测量的引脚或导线。':'');ciz()};
+$('cal').onclick=()=>{cal=!cal;if(cal&&D.p.some(p=>/BUZ$/.test(p.t)))sesAc();for(const p of D.p){delete p.gm;delete p.fs}kablo=null;uyari='';iz=[];saat=0;$('scik').textContent='';for(const p of D.p){delete p.sg;delete p.s;delete p.bas;delete p.tus;delete p.tepe;delete p.akim;delete p.prog}if(cal&&!D.p.some(p=>p.t==='BAT'||p.t==='SIG'||p.t==='UNO')){cal=false;soyle('请先添加电源。')}else soyle('');if(cal)zamSec();c=null;kurC();ciz();if(!cal)c=null};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if((e.ctrlKey||e.metaKey)&&e.key==='z')$('geri').click();if((e.key==='Delete'||e.key==='Backspace')&&sec)sil();if(e.key==='r'&&sec&&bul(sec)){anla();bul(sec).r=(bul(sec).r+1)%4;degisti()}if(e.key==='Escape'){sec=kablo=null;ciz()}});
+/* ---- ornekler ---- */
+const O=[
+{ad:'LED 与开关',a:'点按开关，点亮 LED。',p:[['BAT','B1',0,60,1,9],['SW','S1',80,-20,0],['R','R1',200,-20,0,390],['LED','D1',260,60,1],['GND','G1',0,140,0]],w:['B1.1 S1.1','S1.2 R1.1','R1.2 D1.1','D1.2 B1.2','B1.2 G1.1'],o:['D1.1']},
+{ad:'NE555 闪烁器',a:'10 k、47 k 和 10 µF：约 1.4 Hz。',p:[['BAT','B1',-220,40,1,9],['R','R1',-140,-60,1,10e3],['R','R2',-140,40,1,47e3],['C','C1',-140,140,1,10e-6],['555','U1',40,20,0],['R','R3',-20,120,0,390],['LED','D1',100,120,0],['GND','G1',-220,200,0]],w:['B1.1 R1.1','R1.1 U1.8','U1.8 U1.4','R1.2 R2.1','R2.1 U1.7','R2.2 C1.1','C1.1 U1.6','U1.6 U1.2','U1.3 R3.1','R3.2 D1.1','D1.2 C1.2','C1.2 B1.2','C1.2 U1.1','B1.2 G1.1'],o:['U1.3','C1.1']},
+{ad:'LM358 放大器',a:'增益为 2：转动电位器，输出始终是输入的两倍。',p:[['BAT','B1',-200,60,1,12],['POT','P1',-100,-60,1,10e3,.7],['LM358','U1',80,20,0],['R','R1',80,-100,0,10e3],['R','R2',-60,140,1,10e3],['GND','G1',-200,220,0]],w:['B1.1 P1.1','P1.3 G1.1','B1.2 G1.1','P1.2 U1.3','U1.1 R1.1','R1.2 U1.2','U1.2 R2.1','R2.2 G1.1','U1.4 G1.1','U1.8 B1.1'],o:['U1.3','U1.1']},
+{ad:'BC547 驱动 LED',a:'转动电位器，使晶体管导通。',p:[['BAT','B1',-180,40,1,9],['POT','P1',-80,20,1,10e3],['R','R1',20,20,0,10e3],['NPN','Q1',120,20,0],['LED','D1',140,-80,1],['R','R2',140,-180,1,390],['GND','G1',-180,140,0]],w:['B1.1 P1.1','P1.1 R2.1','P1.3 G1.1','B1.2 G1.1','P1.2 R1.1','R1.2 Q1.B','R2.2 D1.1','D1.2 Q1.C','Q1.E G1.1'],o:['Q1.B','Q1.C']},
+{ad:'74HC00 振荡器',a:'两个与非门、100 k 和 1 µF。',p:[['BAT','B1',-200,40,1,5],['74HC00','U1',20,20,0],['R','R1',0,-120,0,100e3],['C','C1',0,160,0,1e-6],['GND','G1',-200,140,0]],w:['B1.1 U1.14','B1.2 G1.1','U1.7 G1.1','U1.1 U1.2','U1.3 U1.4','U1.4 U1.5','U1.1 R1.1','R1.2 U1.3','U1.6 C1.2','C1.1 U1.1'],o:['U1.6','U1.1']},
+{ad:'LM317 可调电源',a:'转动电位器：1.25 V 至 10 V。',p:[['BAT','B1',-180,40,1,12],['LM317','U1',-20,-40,0],['R','R1',80,20,1,240],['POT','P1',0,100,1,2e3,.36],['R','R2',180,40,1,100],['GND','G1',-180,200,0]],w:['B1.1 U1.IN','U1.OUT R1.1','R1.2 U1.ADJ','U1.ADJ P1.1','P1.2 P1.3','P1.3 G1.1','B1.2 G1.1','U1.OUT R2.1','R2.2 G1.1'],o:['U1.OUT']},
+{ad:'MOSFET 驱动继电器',a:'点按开关：IRLZ44N 吸合继电器。',p:[['BAT','B1',-200,40,1,5],['SW','S1',-120,-20,0],['R','R1',-60,60,1,10e3],['NMOS','M1',60,120,0],['RLY','K1',120,-40,0,5],['D','D1',0,-40,3],['R','R2',260,-120,0,220],['LED','D2',320,-40,1],['GND','G1',-200,220,0]],w:['B1.1 S1.1','S1.2 R1.1','S1.2 M1.G','R1.2 G1.1','B1.2 G1.1','M1.S G1.1','K1.A2 M1.D','K1.A1 B1.1','D1.2 K1.A1','D1.1 K1.A2','K1.COM K1.A1','K1.NO R2.1','R2.2 D2.1','D2.2 G1.1'],o:['K1.A2']},
+{ad:'RC 滤波器',a:'10 k 和 100 nF，截止频率 159 Hz。试着改变信号频率。',p:[['SIG','V1',-120,40,1,159],['R','R1',-20,-40,0,10e3],['C','C1',80,40,1,100e-9],['GND','G1',-120,140,0]],w:['V1.1 R1.1','R1.2 C1.1','C1.2 G1.1','V1.2 G1.1'],o:['V1.1','C1.1']},
+{ad:'数码管计数器',a:'CD4026 对 1 Hz 方波计数。',p:[['BAT','B1',-260,-40,1,9],['SIG','V1',-180,100,1,1],['4026','U1',0,0,0],['7SEG','DS1',260,0,0],['GND','G1',-260,220,0]],w:['V1.1 U1.1','V1.2 G1.1','B1.2 G1.1','B1.1 U1.16','U1.3 B1.1','U1.2 G1.1','U1.8 G1.1','U1.15 G1.1','U1.10 DS1.7','U1.12 DS1.6','U1.13 DS1.4','U1.9 DS1.2','U1.11 DS1.1','U1.6 DS1.9','U1.7 DS1.10','DS1.3 G1.1'],o:[]}];
+{const u=(id,x,y,kod)=>['UNO',id,x,y,0,undefined,undefined,undefined,kod];O.push(
+{ad:'Arduino：闪烁 LED',a:'点按开发板，再点“代码”，修改延时。',p:[u('U1',0,0,BLINK.replace(/13/g,'8').replace('on-board LED','LED on pin 8')),['R','R1',200,-20,0,220],['LED','D1',260,60,1]],w:['U1.D8 R1.1','R1.2 D1.1','D1.2 U1.GND3'],o:['U1.D8']},
+{ad:'Arduino：电位器调光',a:'转动电位器，读数显示在串口监视器中。',p:[u('U1',0,0,`// Pot on A0, LED on pin 9 (PWM)
+const int LED = 9;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int value = analogRead(A0);
+  int brightness = map(value, 0, 1023, 0, 255);
+  analogWrite(LED, brightness);
+
+  Serial.print("Pot: ");
+  Serial.print(value);
+  Serial.print("  Volts: ");
+  Serial.println(value * 5.0 / 1024);
+  delay(250);
+}
+`),['POT','P1',-220,40,3,10e3,.4],['R','R1',200,-40,0,220],['LED','D1',260,40,1]],w:['P1.1 U1.GND2','P1.3 U1.5V','P1.2 U1.A0','U1.D9 R1.1','R1.2 D1.1','D1.2 U1.GND3'],o:[]},
+{ad:'Arduino：按钮',a:'运行后按住按钮。',p:[u('U1',0,0,`// Button between D2 and GND, LED on D8
+const int BUTTON = 2;
+const int LED = 8;
+int count = 0;
+bool previous = HIGH;
+
+void setup() {
+  pinMode(BUTTON, INPUT_PULLUP);  // HIGH when released
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  bool now = digitalRead(BUTTON);
+  digitalWrite(LED, now == LOW ? HIGH : LOW);
+
+  if (previous == HIGH && now == LOW) {
+    count++;
+    Serial.print("Presses: ");
+    Serial.println(count);
+  }
+  previous = now;
+  delay(20);
+}
+`),['BTN','S1',220,100,0],['R','R1',200,-20,0,220],['LED','D1',280,-80,3]],w:['U1.D2 S1.1','S1.2 U1.GND3','U1.D8 R1.1','R1.2 D1.1','D1.2 U1.GND3'],o:[]},
+{ad:'Arduino：舵机与电位器',a:'转动电位器，舵机随之转动。',p:[u('U1',0,0,`#include <Servo.h>
+
+Servo motor;
+
+void setup() {
+  motor.attach(9);
+}
+
+void loop() {
+  int value = analogRead(A0);
+  int angle = map(value, 0, 1023, 0, 180);
+  motor.write(angle);
+  delay(20);
+}
+`),['POT','P1',-220,40,3,10e3,.75],['SRV','SM1',260,-20,0]],w:['P1.1 U1.GND2','P1.3 U1.5V','P1.2 U1.A0','U1.D9 SM1.SIG','SM1.VCC U1.5V','SM1.GND U1.GND3'],o:[]},
+{ad:'Arduino：I2C 液晶屏',a:'四根线的显示屏，显示秒数。',p:[u('U1',0,0,`#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+  lcd.init();
+  lcd.backlight();
+  lcd.print("Hello Arduino");
+}
+
+void loop() {
+  lcd.setCursor(0, 1);
+  lcd.print("Time: ");
+  lcd.print(millis() / 1000);
+  lcd.print(" s");
+  delay(200);
+}
+`),['LCDI','LCD1',100,-280,0]],w:['U1.GND LCD1.GND','U1.5V LCD1.VCC','U1.A4 LCD1.SDA','U1.A5 LCD1.SCL'],o:[]},
+{ad:'Arduino：16 脚液晶屏',a:'经典接法：RS 12，E 11，D4–D7 接 5、4、3、2。',p:[u('U1',0,0,`#include <LiquidCrystal.h>
+
+// rs, e, d4, d5, d6, d7
+LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+
+byte heart[8] = {0, B01010, B11111, B11111, B01110, B00100, 0, 0};
+
+void setup() {
+  lcd.begin(16, 2);
+  lcd.createChar(1, heart);
+  lcd.setCursor(0, 0);
+  lcd.print("Circuit Bench ");
+  lcd.write(1);
+}
+
+void loop() {
+  lcd.setCursor(0, 1);
+  lcd.print("A0: ");
+  lcd.print(analogRead(A0) * 5.0 / 1024);
+  lcd.print(" V  ");
+  delay(300);
+}
+`),['LCD','LCD1',100,-340,0],['POT','P1',-220,40,3,10e3,.4]],w:['LCD1.VSS U1.GND','LCD1.VDD U1.5V','LCD1.V0 LCD1.VSS','LCD1.RS U1.D12','LCD1.RW LCD1.VSS','LCD1.E U1.D11','LCD1.D4 U1.D5','LCD1.D5 U1.D4','LCD1.D6 U1.D3','LCD1.D7 U1.D2','LCD1.A LCD1.VDD','LCD1.K U1.GND3','P1.1 U1.GND2','P1.3 U1.5V','P1.2 U1.A0'],o:[]})}
+{const u=(id,x,y,kod)=>['UNO',id,x,y,0,undefined,undefined,undefined,kod];O.push(
+{ad:'Arduino：测距仪',a:'HC-SR04 和蜂鸣器。距离越近，响得越快。',p:[u('U1',0,0,`// HC-SR04: TRIG 9, ECHO 10. Buzzer 6
+const int TRIG = 9;
+const int ECHO = 10;
+const int BUZZER = 6;
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  pinMode(BUZZER, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  long duration = pulseIn(ECHO, HIGH);
+  float cm = duration * 0.0343 / 2;
+  Serial.print(cm, 1);
+  Serial.println(" cm");
+
+  if (cm < 50) {
+    tone(BUZZER, 1000, 60);
+    delay(60 + cm * 8);
+  } else {
+    delay(250);
+  }
+}
+`),['SR04','SR1',300,-60,0],['PBUZ','BZ1',240,80,0]],w:['SR1.VCC U1.5V','SR1.TRIG U1.D9','SR1.ECHO U1.D10','SR1.GND U1.GND3','U1.D6 BZ1.1','BZ1.2 U1.GND3'],o:[]},
+{ad:'Arduino：温湿度显示',a:'DHT11 和 I2C 液晶屏。改变温度和湿度。',p:[u('U1',0,0,`#include <DHT.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+DHT dht(7, DHT11);
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+  dht.begin();
+  lcd.init();
+  lcd.backlight();
+}
+
+void loop() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  lcd.setCursor(0, 0);
+  if (isnan(t)) {
+    lcd.print("No sensor       ");
+  } else {
+    lcd.print("Temp: ");
+    lcd.print(t, 0);
+    lcd.print((char)223);
+    lcd.print("C  ");
+    lcd.setCursor(0, 1);
+    lcd.print("Humidity: ");
+    lcd.print(h, 0);
+    lcd.print("%  ");
+  }
+  delay(500);
+}
+`),['LCDI','LCD1',100,-280,0],['DHT','DHT1',260,40,0]],w:['U1.GND LCD1.GND','U1.5V LCD1.VCC','U1.A4 LCD1.SDA','U1.A5 LCD1.SCL','DHT1.DATA U1.D7','DHT1.VCC U1.5V','DHT1.GND U1.GND3'],o:[]},
+{ad:'Arduino：密码锁',a:'键盘和舵机。密码 1234，然后按 #。',p:[u('U1',0,0,`#include <Keypad.h>
+#include <Servo.h>
+
+char keys[4][4] = {
+  {'1', '2', '3', 'A'},
+  {'4', '5', '6', 'B'},
+  {'7', '8', '9', 'C'},
+  {'*', '0', '#', 'D'}
+};
+byte rows[4] = {9, 8, 7, 6};
+byte cols[4] = {5, 4, 3, 2};
+Keypad kp = Keypad(makeKeymap(keys), rows, cols, 4, 4);
+
+Servo lock;
+String code = "1234";
+String entry = "";
+
+void setup() {
+  Serial.begin(9600);
+  lock.attach(11);
+  lock.write(0);
+  Serial.println("Enter code, press #");
+}
+
+void loop() {
+  char key = kp.getKey();
+  if (key == NO_KEY) return;
+
+  if (key == '#') {
+    if (entry == code) {
+      Serial.println(" Open");
+      lock.write(90);
+      delay(2000);
+      lock.write(0);
+    } else {
+      Serial.println(" Wrong");
+    }
+    entry = "";
+  } else {
+    entry += key;
+    Serial.print(key);
+  }
+}
+`),['KEYP','KP1',300,-160,0],['SRV','SM1',300,120,0]],w:['KP1.R1 U1.D9','KP1.R2 U1.D8','KP1.R3 U1.D7','KP1.R4 U1.D6','KP1.C1 U1.D5','KP1.C2 U1.D4','KP1.C3 U1.D3','KP1.C4 U1.D2','SM1.SIG U1.D11','SM1.VCC U1.5V','SM1.GND U1.GND3'],o:[]},
+{ad:'Arduino：电机驱动',a:'L298N 让电机加速、停止并反转。',p:[u('U1',0,0,`// L298N: ENA 9 (PWM), IN1 8, IN2 7
+const int ENA = 9;
+const int IN1 = 8;
+const int IN2 = 7;
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+}
+
+void spin(bool forward) {
+  digitalWrite(IN1, forward);
+  digitalWrite(IN2, !forward);
+  for (int speed = 0; speed <= 255; speed += 5) {
+    analogWrite(ENA, speed);
+    delay(30);
+  }
+  delay(800);
+  analogWrite(ENA, 0);
+  delay(500);
+}
+
+void loop() {
+  spin(true);
+  spin(false);
+}
+`),['L298','U2',300,0,0],['MOT','M1',480,-60,1],['BAT','B1',180,-240,1,9]],w:['B1.1 U2.12V','B1.2 U2.GND','U2.GND U1.GND3','U2.ENA U1.D9','U2.IN1 U1.D8','U2.IN2 U1.D7','U2.OUT1 M1.1','U2.OUT2 M1.2'],o:[]},
+{ad:'光敏小夜灯',a:'调暗光线：LM393 比较后点亮 LED。',p:[['BAT','B1',-240,40,1,5],['LDR','R1',-160,-40,1],['R','R2',-160,80,1,10e3],['POT','P1',-60,140,1,10e3,.5],['LM393','U1',80,20,0],['R','R3',-20,-120,0,220],['LED','D1',-100,-160,0],['GND','G1',-240,220,0]],w:['B1.1 R1.1','R1.2 R2.1','R2.2 G1.1','B1.2 G1.1','B1.1 P1.1','P1.3 G1.1','R1.2 U1.3','P1.2 U1.2','U1.8 B1.1','U1.4 G1.1','B1.1 D1.1','D1.2 R3.1','R3.2 U1.1'],o:[]})}
+{const n=O.findIndex(o=>o.ad==='数码管计数器'),v=O[n].p[1]; v[7]={d:'kare',g:4.5,o:4.5};O[n-1].p[0][7]={d:'sin',g:5,o:0}}
+const liste=()=>{try{const L=JSON.parse(localStorage.getItem('devre-liste'));return Array.isArray(L)?L:[]}catch{return[]}},listeYaz=L=>{try{localStorage.setItem('devre-liste',JSON.stringify(L));return true}catch{return false}},kac=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let adi='',silAd=null,indir=null;if(window.Kopru)indir={save:o=>new Promise((ok,yok)=>{window.kaydedildi=v=>v?ok():yok();Kopru.kaydet(o.filename,o.data)})};else window.claude?.use?.('downloads').then(d=>{indir=d},()=>{});const gecerli=d=>d&&Array.isArray(d.p)&&Array.isArray(d.w)&&d.p.every(p=>typeof p.id==='string'&&/^[A-Za-z0-9]+$/.test(p.id)&&Object.hasOwn(PARCA,p.t)&&Number.isFinite(p.x)&&Number.isFinite(p.y))&&[...d.w.flat(),...(d.o||[])].every(k=>{const [a,n]=String(k).split('.'),p=d.p.find(p=>p.id===a);return p&&PARCA[p.t].uc[n]});
+$('ayar').hidden=!window.Kopru;
+$('ayar').onclick=()=>{$('ayarlar').innerHTML='<h2>设置</h2><label>语言<select>'+[["tr","Türkçe"],["en","English"],["fr","Français"],["de","Deutsch"],["zh","中文"],["ja","日本語"]].map(([k,a])=>`<option value="${k}"${k===DIL?" selected":""}>${a}</option>`).join('')+'</select></label><button data-k="gizli">隐私</button>'+(Kopru.izinVar()?'<button data-k="izin">广告授权</button>':'')+'<button class="kapat">关闭</button>';$('ayarlar').hidden=false};
+$('ayarlar').onchange=e=>Kopru.dil(e.target.value);$('ayarlar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='gizli')Kopru.gizlilik();else if(b.dataset.k==='izin')Kopru.izin();else $('ayarlar').hidden=true};
+function devreler(not=''){const L=liste();$('ornekler').innerHTML=(D.p.length?`<h2>保存此电路</h2><div class="kyt"><input id="kad" maxlength="40" value="${kac(adi)}" placeholder="电路名称" aria-label="电路名称"><button class="ana" data-k="kaydet">保存</button></div>`:'<h2>电路</h2>')+`<p class="not" aria-live="polite">${kac(not)}</p>`+(L.length?'<h3>我的电路</h3>'+L.map((q,i)=>`<div class="kyt"><button class="ac1" data-ac="${i}">${kac(q.ad)}<span>${q.d.p.filter(p=>p.t!=='DOT').length} 个元件</span></button><button class="sl" data-sl="${i}">${silAd===q.ad?'确定？':'删除'}</button></div>`).join(''):'')+(onceki()?'<button data-i="son">上次的图纸<span>清空页面之前的图纸。</span></button>':'')+`<h3>文件</h3><div class="kyt">${D.p.length?'<button class="ac1" data-k="indir" style="text-align:center">保存为文件</button>':''}<label class="dosya"><input type="file" id="ddos">打开文件</label></div><h3>示例电路</h3>`+O.map((o,i)=>`<button data-i="${i}">${o.ad}<span>${o.a}</span></button>`).join('')+'<button class="kapat">关闭</button>';$('ornekler').hidden=false}
+$('ornek').onclick=()=>{silAd=null;$('ornekler').scrollTop=0;devreler()};
+function yukle(d,ad){if(D.p.length)anla();ayir();silMod=probMod=false;cal=false;c=null;sec=kablo=null;iz=[];D=JSON.parse(JSON.stringify(d));D.o??=[];adi=ad;$('ornekler').hidden=true;soyle('已打开 '+ad+'。');degisti();sigdir()}
+$('ornekler').onchange=async e=>{if(e.target.id!=='ddos')return;const f=e.target.files[0];if(!f)return;let d=null;try{if(f.size<2e6)d=JSON.parse(await f.text())}catch{}gecerli(d)?yukle(d,f.name.replace(/\.[^.]*$/,'').slice(0,40)):devreler('这不是本应用的电路文件。')};
+function sonAc(){const d=onceki();if(!d)return;if(D.p.length)anla();ayir();cal=false;c=null;sec=kablo=null;iz=[];D=d;D.o??=[];soyle('');degisti();sigdir()}
+$('sonc').onclick=sonAc;$('yeni').onclick=()=>{ac(-1);soyle('页面已清空。点 ↶ 撤销。')};
+function ac(i){adi='';$('zam').value='2';if(D.p.length)anla();ayir();silMod=probMod=false;cal=false;c=null;sec=kablo=null;iz=[];const o=O[i];D=o?{p:o.p.map(([t,id,x,y,r,val,k,a,kod])=>({t,id,x,y,r,val,k,a,kod})),w:o.w.map(w=>w.split(' ')),o:[...o.o]}:{p:[],w:[],o:[]};soyle(o?o.a:'');degisti();if(o)sigdir();else{tam=false;bak={x:-195,y:-240,s:1};bakis()}}
+$('ornekler').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=liste();
+    if(b.dataset.k==='kaydet'){const ad=$('kad').value.trim();if(!ad)return devreler('请先输入名称。');const i=L.findIndex(q=>q.ad===ad),y={ad,d:JSON.parse(sade())};i>=0?L[i]=y:L.unshift(y);adi=ad;return devreler(listeYaz(L)?`${ad} ${i>=0?'已更新':'已保存'}.`:'此手机不允许保存。请试试“保存为文件”。')}
+  if(b.dataset.k==='indir'){const ad=(($('kad').value.trim()||'circuit').replace(/[^\p{L}\d _-]/gu,'')||'circuit')+'.json',m=sade();adi=$('kad').value.trim();if(!indir)return devreler('此处无法保存文件。请按名称保存。');indir.save({filename:ad,data:m}).then(()=>devreler('已保存 '+ad+'。'),()=>devreler('文件未保存。'));return}
+  if(b.dataset.ac)return yukle(L[+b.dataset.ac].d,L[+b.dataset.ac].ad);if(b.dataset.sl){const q=L[+b.dataset.sl];if(silAd!==q.ad){silAd=q.ad;return devreler()}silAd=null;L.splice(+b.dataset.sl,1);listeYaz(L);return devreler('已删除 '+q.ad+'。')}$('ornekler').hidden=true;if(b.dataset.i!==undefined)b.dataset.i==='son'?sonAc():ac(+b.dataset.i)};
+/* ---- calisma dongusu ---- */
+let son=0,saat=0,ekran=0,hiz=1;const ek=$('ek'),kx=ek.getContext('2d');
+function dongu(t){requestAnimationFrame(dongu);const dt=Math.min(.04,(t-son)/1000||.016);son=t;if(!cal||!c)return;const T=$('skop').hidden?2:+$('zam').value,ad=Math.min(2e-4,T/500,...D.p.filter(p=>p.t==='SIG').map(p=>.01/p.val)),n=Math.round(dt/ad),b=performance.now();let k=0;const P=D.o.map(q=>c.n(c.net(q))),RL=D.p.filter(p=>p.t==='RLY').map(p=>[p,c.n(c.net(p.id+'.A1')),c.n(c.net(p.id+'.A2'))]),BZ=D.p.filter(p=>p.t==='PBUZ').map(p=>[p.gm??={n:0,y:0,t:saat},c.n(c.net(p.id+'.1')),c.n(c.net(p.id+'.2'))]);
+  for(;k<n;k++){c.coz(ad);saat+=ad;for(const q of isik)q.top+=q.is*(Math.exp(Math.min(q.u/.0517,80))-1);isikN++;for(const [t,a,b] of BZ){const u=c.v[a]-c.v[b];if(!t.y&&u>1.2){t.y=1;t.n++}else if(t.y&&u<.6)t.y=0}for(const [p,a,b] of RL){const u=Math.abs(c.v[a]-c.v[b]);if(u>(p.tepe||0))p.tepe=u}if(P.length)iz.push([saat,...P.map(i=>c.v[i])]);if((k&15)===15&&performance.now()-b>13){k++;break}}hiz=hiz*.95+.05*k/n;
+  if(!c.v.every(Number.isFinite)){cal=false;c=null;soyle('仿真发散。请检查接线。');ciz();return}
+  if(t-ekran<50)return;ekran=t;let mx=1;for(const v of c.v)mx=Math.max(mx,Math.abs(v));
+  document.querySelectorAll('[data-w]').forEach(g=>{const v=c.v[c.n(c.net(D.w[+g.dataset.w][0]))]/mx,a=v>0?[216,31,38]:[31,94,255],m=Math.min(1,Math.abs(v));g.firstElementChild.style.stroke=`rgb(${[23,34,59].map((q,i)=>Math.round(q+(a[i]-q)*m)).join()})`});
+  uyari='';for(const p of D.p){if(p.t==='UNO'&&p.s){const u=p.s;p.ort=(p.ort||0)*.4+.6*(u.p[13].k?u.u[13]:0);document.querySelector(`[data-p="${p.id}"] .isi`)?.setAttribute('opacity',p.ort.toFixed(2));const i5=p.e?(5-(c.v[p.e.a]-c.v[p.e.b]))/.3:0;if(u.hata)uyari=`${p.id} 已停止。${u.hata}`;else if(i5>.5)uyari=`${p.id} 的 5V 引脚输出 ${Math.round(i5*1e3)} mA，USB 上限为 500 mA。`;else for(let k=0;k<20;k++){const q=u.p[k];if(u.V[k]===null||!(q.k||q.f))continue;const i=Math.abs(5*u.u[k]-(c.v[c.n(c.net(p.id+(k<14?'.D'+k:'.A'+(k-14))))]-c.v[c.n(c.net(p.id+'.GND'))]))/25;if(i>.04)uyari=`${p.id} ${k<14?'D'+k:'A'+(k-14)} 引脚电流 ${Math.round(i*1e3)} mA，上限为 40 mA。`}
+      if(!$('seri').hidden&&u.say!==p.sg){p.sg=u.say;const e=$('scik'),alt=e.scrollHeight-e.scrollTop-e.clientHeight<40;e.textContent=u.cikti;if(alt)e.scrollTop=e.scrollHeight}}if(p.t==='LED'&&p.e){const i=1e3*p.e.top/(isikN||1);p.ort=(p.ort||0)*.5+.5*Math.min(1,i/12);const q=document.querySelector(`[data-p="${p.id}"] .isi`);if(q)q.setAttribute('opacity',p.ort.toFixed(2));if(i>35)uyari=`${p.id} 电流 ${Math.min(999,Math.round(i))} mA，会烧毁。请串联电阻。`}
+    if(p.t==='RGB'&&p.e7){const m=['R','G','B'].map(h=>Math.min(1,1e3*p.e7[h].top/(isikN||1)/10)),y=document.querySelector(`[data-p="${p.id}"] .rgb`),k=Math.max(...m);if(y){y.setAttribute('fill',`rgb(${m.map(v=>Math.round(255*(k?v/k:0))).join()})`);y.setAttribute('opacity',(.75*Math.sqrt(k)).toFixed(2))}for(const h in p.e7){const i=1e3*p.e7[h].top/(isikN||1);if(i>35)uyari=`${p.id} 的 ${h} 色电流 ${Math.min(999,Math.round(i))} mA。请串联电阻。`}}
+    else if(p.e7){const q=document.querySelector(`[data-p="${p.id}"]`);for(const h in p.e7){const i=1e3*p.e7[h].top/(isikN||1),m=Math.min(1,i/5),y=q?.querySelector(`[data-s="${h}"]`);if(y){const r=`rgb(${[74,52,54].map((k,j)=>Math.round(k+([255,48,40][j]-k)*m)).join()})`;y.setAttribute('stroke',r);if(h==='dp')y.setAttribute('fill',r)}if(i>30)uyari=`${p.id} 的 ${h} 段电流 ${Math.min(999,Math.round(i))} mA。请串联电阻。`}}
+    if(PARCA[p.t].guc){const [a,b,w]=PARCA[p.t].guc,V=c.v[c.n(c.net(p.id+'.'+a))]-c.v[c.n(c.net(p.id+'.'+b))];if(!(V>=w))uyari=`${p.id} 未供电。请连接 ${a} 和 ${b}。`}
+    if(p.t==='MOT'&&p.s){const q=document.querySelector(`[data-p="${p.id}"]`);q?.querySelector('.mil')?.setAttribute('transform',`rotate(${p.s.a.toFixed(0)})`);const y=q?.querySelector('.dvr');if(y)y.textContent=Math.round(Math.abs(p.s.w)/48*9.549)+' 转/分'}
+    if(p.t==='L298'&&c.v[c.n(c.net(p.id+'.12V'))]-c.v[c.n(c.net(p.id+'.GND'))]<4.5)uyari=`${p.id}: 请在 12V 输入端接入 5–35 V 电机电源。`;
+    if(/^LCD/.test(p.t)&&p.s){lcdCiz(p);const s=p.s;if(!s.guc)uyari=`${p.id} 未供电。请连接 5V 和 GND。`;else if(s.kab)uyari=`${p.id}: SDA 接 A4，SCL 接 A5。`;else if(s.adr!==undefined&&!s.kurulu)uyari=`${p.id} 地址为 0x27，但代码写入 0x${s.adr.toString(16).toUpperCase()}。`;else if(p.t==='LCD'&&s.L.RW)uyari=`${p.id}: 请将 RW 接 GND。`;else if(p.t==='LCD'&&s.k<.15)uyari=`${p.id} 对比度太低。请将 V0 接 GND 或电位器。`}
+    if(p.t==='SRV'&&p.s){const q=document.querySelector(`[data-p="${p.id}"]`);q?.querySelector('.kolu')?.setAttribute('transform',`translate(12 0) rotate(${-p.s.a.toFixed(1)})`);const y=q?.querySelector('.aci');if(y)y.textContent=Math.round(p.s.a)+'°'}
+    if(p.t==='BUZ'||p.t==='PBUZ')otus(p);
+    if(p.t==='RLY'&&p.s){const q=document.querySelector(`[data-p="${p.id}"] .kol`);q?.setAttribute('d',p.s.k>=1?'M20 18L36-18':p.s.k<=0?'M20 18L4-18':'M20 18L20-20');if((p.tepe||0)>p.val*4)uyari=`${p.id} 线圈断电时产生 ${Math.round(p.tepe)} V 尖峰。请加续流二极管。`}
+    if(p.t==='BAT'&&p.e){const i=(p.val-(c.v[p.e.a]-c.v[p.e.b]))/.1;if(i>8)uyari=`${p.id} 短路：${Math.round(i)} A。`}}for(const q of isik)q.top=0;isikN=0;yazM();
+  document.querySelectorAll('.ov').forEach((e,i)=>{const v=c.v[P[i]];e.textContent=(Math.abs(v)<.005?0:v).toFixed(2)+' V'});skop()}
+// LCD hucreleri: 16x2, 5x8 nokta ozel karakterler; ROM'da olmayan kodlar bozuk isaret gorunur
+function lcdCiz(p){const q=document.querySelector(`[data-p="${p.id}"]`),s=p.s,e=q?.querySelector('.ekr');if(!e)return;const yan=Math.floor(saat*2.5)&1,im=s?s.sur+'|'+(+s.k).toFixed(2)+s.isik+s.guc+(s.on&1&&yan):'-';if(e.dataset.im===im)return;e.dataset.im=im;q.querySelector('.cam').setAttribute('fill',s?.isik?'#b9d532':'#8d9868');if(im==='-'||!s.guc){e.innerHTML='';return}e.setAttribute('opacity',s.k);let h='';
+  for(let y=0;y<2;y++)for(let x=0;x<16;x++){const X=x*17,Y=y*32;h+=`<rect x="${X}" y="${Y}" width="15" height="28" fill="#1b2606" opacity="${!s.kurulu&&!y?.85:.06}"/>`;if(!s.kurulu||!(s.on&4))continue;const a=y*64+(x+s.kay)%40,b=s.dd[a];if(b<16){for(let j=0;j<8;j++)for(let i=0;i<5;i++)if(s.cg[(b&7)*8+j]>>(4-i)&1)h+=`<rect x="${X+i*3}" y="${Y+j*3.5}" width="2.700" height="3.200" fill="#1b2606"/>`}
+    else if(b!==32){const c={0xdf:'°',0x7e:'→',0x7f:'←',0x5c:'¥'}[b]||(b>32&&b<126?String.fromCharCode(b):'');h+=c?`<text class="lh" x="${X+7.5}" y="${Y+21}" text-anchor="middle">${c.replace('&','&amp;').replace('<','&lt;')}</text>`:`<path d="M${X+2} ${Y+4}h11M${X+2} ${Y+11}h11M${X+7} ${Y+4}v20" stroke="#1b2606" stroke-width="2.500" fill="none"/>`}
+    if(!s.cgm&&s.ac===a){if(s.on&1&&yan)h+=`<rect x="${X}" y="${Y}" width="15" height="28" fill="#1b2606"/>`;else if(s.on&2)h+=`<rect x="${X}" y="${Y+25}" width="15" height="3" fill="#1b2606"/>`}}e.innerHTML=h}
+// Buzzer sesi: aktif tip 2,3 kHz oter, pasif tip bacagindaki kare dalganin frekansini calar
+let ses=null;const otusler=new Map();
+function sesSus(){for(const o of otusler.values())o.k.gain.setTargetAtTime(0,ses.currentTime,.01)}
+function sesAc(){try{ses??=new (window.AudioContext||window.webkitAudioContext)();if(ses.state==='suspended')ses.resume()}catch{ses=null}}
+function otus(p){const a=c.net(p.id+'.1'),b=c.net(p.id+'.2'),V=c.v[c.n(a)]-c.v[c.n(b)];let f=0;if(p.t==='BUZ')f=V>2.2?2300:0;else{const t=p.gm;for(const {u,m} of c.uno||[])for(const k of [a,b])if(m.has(k)&&u.p[m.get(k)].f){f=u.p[m.get(k)].f;p.fs=0;if(t)t.ton=1}if(!f&&t?.ton){t.ton=0;t.n=0;t.t=saat}if(!f&&t&&saat-t.t>.04){f=t.n/(saat-t.t);f=f>40?f:0;p.fs=f;t.n=0;t.t=saat}else if(!f)f=p.fs||0}
+  document.querySelector(`[data-p="${p.id}"] .dalga`)?.setAttribute('opacity',f?1:0);p.hz=Math.round(f);if(!ses)return;let o=otusler.get(p.id);if(!o){if(!f)return;const s=ses.createOscillator(),k=ses.createGain(),z=ses.createBiquadFilter();s.type='square';z.type='lowpass';z.frequency.value=5000;k.gain.value=0;s.connect(z).connect(k).connect(ses.destination);s.start();o={s,k};otusler.set(p.id,o)}if(f)o.s.frequency.setTargetAtTime(Math.min(12000,f),ses.currentTime,.004);o.k.gain.setTargetAtTime(f?.045:0,ses.currentTime,.008)}
+function skop(){if($('skop').hidden)return;const T=+$('zam').value,w=ek.clientWidth,h=ek.clientHeight,r=Math.min(2,devicePixelRatio||1);if(ek.width!==Math.round(w*r)){ek.width=w*r;ek.height=h*r}{let k=0;const e=saat-T*2.3;while(k<iz.length&&iz[k][0]<e)k++;if(k)iz.splice(0,k)}if(iz.length>60000)iz.splice(0,iz.length-60000);
+  // kisa surelerde gorunum V1'in yukselen kenarina kilitlenir, dalga yerinde durur
+  let ust=saat;if(T<=.1){let lo=1e9,hi=-1e9;for(const q of iz){if(q[1]<lo)lo=q[1];if(q[1]>hi)hi=q[1]}const m=(lo+hi)/2;if(hi-lo>.02)for(let k=iz.length-1;k>0;k--)if(iz[k][0]<=saat-T&&iz[k][1]>=m&&iz[k-1][1]<m){ust=iz[k][0]+T;break}}
+  let a=0,b=1;for(const q of iz)for(let i=1;i<q.length;i++){if(q[i]<a)a=q[i];if(q[i]>b)b=q[i]}const pay=(b-a)*.1;a-=pay;b+=pay;kx.setTransform(r,0,0,r,0,0);kx.clearRect(0,0,w,h);const Y=v=>h-(v-a)/(b-a)*h,bol=[1,2,5,10,20].find(q=>(b-a)/q<=6)||50;kx.strokeStyle='#28483f';kx.fillStyle='#9fc7b5';kx.font='12px "Share Tech Mono",monospace';kx.lineWidth=1;kx.beginPath();for(let v=Math.ceil(a/bol)*bol;v<b;v+=bol){kx.moveTo(0,Y(v));kx.lineTo(w,Y(v));kx.fillText(v+' V',4,Y(v)-3)}for(let i=1;i<10;i++){kx.moveTo(w*i/10,0);kx.lineTo(w*i/10,h)}kx.stroke();
+  const ad=Math.max(1,Math.floor(iz.length/(w*3)));['#ff6b6b','#6fa8ff','#5fe39a','#ffb65c'].forEach((renk,i)=>{if(i>=D.o.length)return;kx.strokeStyle=renk;kx.lineWidth=2;kx.beginPath();for(let k=0;k<iz.length;k+=ad){const q=iz[k],x=w-(ust-q[0])/T*w;k?kx.lineTo(x,Y(q[i+1])):kx.moveTo(x,Y(q[i+1]))}kx.stroke()});if(hiz<.9){kx.fillStyle='#ffd37a';kx.fillText('速度 '+Math.round(hiz*100)+'%',w*.45,14)}}
+ayir();ciz();bak={x:-195,y:-240,s:1};bakis();requestAnimationFrame(dongu);new ResizeObserver(()=>tam?sigdir():bakis()).observe($('tuval'));
+// Android geri tusu: acik ekrani kapat, yoksa false
+window.geriTusu=()=>{if(!$('kod').hidden){$('kod').hidden=true;return true}if(!$('ayarlar').hidden){$('ayarlar').hidden=true;return true}if(!$('ornekler').hidden){$('ornekler').hidden=true;return true}if(sec||kablo||silMod||probMod){sec=kablo=null;silMod=probMod=false;ciz();return true}if(cal){$('cal').click();return true}return false};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ses)ses.suspend();else if(cal&&ses)ses.resume()});
+window.masa={kab:i=>{const P=cizgi(i),r=$('tuval').getBoundingClientRect();let m=0,o;for(let k=1;k<P.length;k++){const u=Math.abs(P[k][0]-P[k-1][0])+Math.abs(P[k][1]-P[k-1][1]);if(u>m){m=u;o=[(P[k][0]+P[k-1][0])/2,(P[k][1]+P[k-1][1])/2]}}return[r.left+(o[0]-bak.x)*bak.s,r.top+(o[1]-bak.y)*bak.s]},D:()=>D,yer:k=>{const [x,y]=yer(k),r=$('tuval').getBoundingClientRect();return[r.left+(x-bak.x)*bak.s,r.top+(y-bak.y)*bak.s]},orta:id=>{const p=bul(id),r=$('tuval').getBoundingClientRect();return[r.left+(p.x-bak.x)*bak.s,r.top+(p.y-bak.y)*bak.s]},ac,v:k=>c?.v[c.n(c.net(k))],hiz:()=>hiz,uyari:()=>uyari};
+}
+</script></body></html>
